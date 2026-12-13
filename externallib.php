@@ -381,8 +381,8 @@ class quizaccess_sebserver_external extends external_api{
 
             $courseinfo = [];
             $courseinfo['id'] = $course->id;
-            $courseinfo['fullname'] = external_format_string($course->fullname, $context->id);
-            $courseinfo['shortname'] = external_format_string($course->shortname, $context->id);
+            $courseinfo['fullname'] = \core_external\util::format_string($course->fullname, $context->id);
+            $courseinfo['shortname'] = \core_external\util::format_string($course->shortname, $context->id);
             $courseinfo['startdate'] = $course->startdate;
             $courseinfo['enddate'] = $course->enddate;
 
@@ -453,7 +453,7 @@ class quizaccess_sebserver_external extends external_api{
                     foreach ($viewablefields as $field) {
                         $quizdetails[$field] = $quiz->{$field};
                         if ($field == 'name' || $field == 'intro') {
-                            $quizdetails[$field] = external_format_string($quiz->{$field}, $context->id);
+                            $quizdetails[$field] = \core_external\util::format_string($quiz->{$field}, $context->id);
                         }
                     }
                     $returnedquizzes[] = $quizdetails;
