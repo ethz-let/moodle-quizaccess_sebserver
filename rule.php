@@ -623,14 +623,16 @@ class quizaccess_sebserver extends access_rule_base {
     public static function delete_settings($quiz) {
         global $DB;
         $conndetails = self::sebserverconnectiondetails();
-        $function = '/exam';
-        $params = ['id' => $conndetails[2],
-                        'course_id' => $quiz->course,
-                        'quiz_id' => $quiz->id,
-                  ];
-        $method = 'delete';
-        $url = $conndetails[0] . $function;
-        @self::call_sebsever($url, $conndetails[1], $params , $method);
+        if ($conndetails) {
+            [$endpoint, $token, $connid] = $conndetails;
+            $params = [
+                'id' => $connid,
+                'course_id' => $quiz->course,
+                'quiz_id' => $quiz->id,
+            ];
+            static::call_sebsever($endpoint . '/exam', $token, $params, 'delete');
+        }
+        // A quiz can outlive the site's SEB Server connection.
         $DB->delete_records('quizaccess_sebserver', ['sebserverquizid' => $quiz->id]);
     }
 
