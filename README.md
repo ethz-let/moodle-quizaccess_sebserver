@@ -71,7 +71,7 @@ site, and then the Moodle upgrade:
 
 ```bash
 composer config repositories.sebserver vcs https://github.com/ethz-let/moodle-quizaccess_sebserver
-composer require ethz-let/moodle-quizaccess_sebserver:dev-main
+composer require ethz-let/moodle-quizaccess_sebserver
 ```
 
 ## First-time setup
