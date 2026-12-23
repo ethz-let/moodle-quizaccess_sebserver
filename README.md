@@ -10,6 +10,14 @@ SEB Server plugin for moodle. This plugin works only with SEB Server version 2.0
 # Installation
 MOODLE_DIR/mod/quiz/accessrule/sebserver
 
+Or with Composer, from Moodle 5.2 on. Moodle must already be installed and managed with Composer. Run the commands in the
+root directory of the site, and then the Moodle upgrade:
+
+```bash
+composer config repositories.sebserver vcs https://github.com/ethz-let/moodle-quizaccess_sebserver
+composer require ethz-let/moodle-quizaccess_sebserver:dev-MOODLE_502_SEBVERSION_RESTRICTION
+```
+
 # Service
  * Fullname: SEB-Server Webservice
  * Shortname: SEB-Server-Webservice

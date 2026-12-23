@@ -119,7 +119,8 @@ foreach ($_FILES as $fieldname => $uploadedfile) {
     }
     $files[] = $file;
 }
-if (count($files) > 1) { // We allow only 1 file per quiz.
+if (count($files) > 1) {
+    // We allow only 1 file per quiz.
     throw new moodle_exception('Only one file is allowed');
 }
 if (count($files) <= 0) {
