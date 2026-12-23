@@ -908,12 +908,8 @@ class quizaccess_sebserver_external extends external_api {
             $quizcontextid = $quizcontext->id;
             $cmid = $quizcm->id;
             if (has_capability('mod/quiz:manage', $quizcontext)) {
-                if ($params['browserkeys']) {
-                    $bk = trim(implode("\n", $params['browserkeys']));
-                }
-                if ($params['configkeys']) {
-                    $ck = trim(implode("\n", $params['configkeys']));
-                }
+                $bk = trim(implode("\n", $params['browserkeys']));
+                $ck = trim(implode("\n", $params['configkeys']));
                 $bkempty = 0;
                 if (!$bk) {
                     $bkempty = 1;

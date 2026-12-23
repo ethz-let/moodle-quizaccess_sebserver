@@ -30,6 +30,7 @@ Read [UPGRADING.md](UPGRADING.md) before you install this release.
 - The backup of a single quiz caused PHP warnings.
 - Configurations that were received at the same time could be mixed up.
 - Uploaded configuration files were not stored correctly.
+- Browser exam keys could not be set when SEB Server sent no config keys.
 - White backgrounds in the dark mode of Moodle 5.3.
 - Version rules without a patch number, such as `Win.3.9.min`, caused PHP warnings. `macOS.3.4.eq` now accepts and
   `macOS.3.4.ne` refuses a client that reports version 3.4.
