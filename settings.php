@@ -28,17 +28,35 @@ defined('MOODLE_INTERNAL') || die;
 global $ADMIN;
 
 if ($hassiteconfig) {
+    $setuplink = html_writer::link(
+        new moodle_url('/mod/quiz/accessrule/sebserver/setup.php'),
+        get_string('setup:link', 'quizaccess_sebserver'),
+        ['class' => 'btn btn-primary']
+    );
+    if (get_config('quizaccess_sebserver', 'connection')) {
+        $setuptext = html_writer::div(get_string('setup:linkdesc', 'quizaccess_sebserver'), 'mb-2') . $setuplink;
+    } else {
+        $setuptext = html_writer::div(get_string('setup:required', 'quizaccess_sebserver'), 'alert alert-warning') . $setuplink;
+    }
+    $settings->add(
+        new admin_setting_heading(
+            'quizaccess_sebserver/setup',
+            get_string('setup:title', 'quizaccess_sebserver'),
+            $setuptext
+        )
+    );
+
     if ($record = $DB->get_record('config_plugins', ['plugin' => 'quizaccess_sebserver', 'name' => 'connection'])) {
         $table = new html_table();
         $conndetails = json_decode($record->value);
         $table->data[] = ['<strong>' . get_string('connectionid', 'quizaccess_sebserver') . '</strong>',
-                          $conndetails->{'id'}];
+                          s($conndetails->{'id'})];
         $table->data[] = ['<strong>' . get_string('connectionname', 'quizaccess_sebserver') . '</strong>',
-                          $conndetails->{'name'}];
+                          s($conndetails->{'name'})];
         $table->data[] = ['<strong>' . get_string('connectionurl', 'quizaccess_sebserver') . '</strong>',
-                          $conndetails->{'url'}];
+                          s($conndetails->{'url'})];
         $table->data[] = ['<strong>' . get_string('accesstoken', 'quizaccess_sebserver') . '</strong>',
-                          $conndetails->{'access_token'}];
+                          '••••••' . s(substr($conndetails->{'access_token'}, -4))];
 
         $template = new html_table();
         $template->head = [get_string('templateid', 'quizaccess_sebserver'),
@@ -48,8 +66,8 @@ if ($hassiteconfig) {
             if (!isset($templatedetails->{'template_description'})) {
                 $templatedetails->{'template_description'} = '';
             }
-            $template->data[] = [$templatedetails->{'template_id'}, $templatedetails->{'template_name'},
-                                 $templatedetails->{'template_description'},
+            $template->data[] = [s($templatedetails->{'template_id'}), s($templatedetails->{'template_name'}),
+                                 s($templatedetails->{'template_description'}),
                                 ];
         }
         $examtemplatestable = html_writer::table($template);
@@ -67,4 +85,12 @@ if ($hassiteconfig) {
         get_string('setting:sebserverconnectiondetails', 'quizaccess_sebserver'),
         $connectiondetails
     ));
+    $settings->add(
+        new admin_setting_configcheckbox(
+            'quizaccess_sebserver/verifytls',
+            get_string('setting:verifytls', 'quizaccess_sebserver'),
+            get_string('setting:verifytls_desc', 'quizaccess_sebserver'),
+            1
+        )
+    );
 }

@@ -74,5 +74,12 @@ function xmldb_quizaccess_sebserver_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2025032100, 'quizaccess', 'sebserver');
     }
+    if ($oldversion < 2026230105) {
+        // Existing connections keep working without certificate checks until an administrator turns them on.
+        if (get_config('quizaccess_sebserver', 'connection') && get_config('quizaccess_sebserver', 'verifytls') === false) {
+            set_config('verifytls', 0, 'quizaccess_sebserver');
+        }
+        upgrade_plugin_savepoint(true, 2026230105, 'quizaccess', 'sebserver');
+    }
     return true;
 }

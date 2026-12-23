@@ -1,81 +1,204 @@
-# moodle-quizaccess_sebserver
-[![Moodle Plugin CI](https://github.com/ethz-let/moodle-quizaccess_sebserver/actions/workflows/moodle-plugin-ci.yml/badge.svg)](https://github.com/ethz-let/moodle-quizaccess_sebserver/actions/workflows/moodle-plugin-ci.yml)
+# SEB Server quiz access rule for Moodle
 
-SEB Server plugin for moodle. This plugin works only with SEB Server version 2.0.
+[![Moodle plugin CI](https://github.com/ethz-let/moodle-quizaccess_sebserver/actions/workflows/moodle-plugin-ci.yml/badge.svg?branch=main)](https://github.com/ethz-let/moodle-quizaccess_sebserver/actions/workflows/moodle-plugin-ci.yml?query=branch%3Amain)
+![Moodle 4.2 to 5.3](https://img.shields.io/badge/Moodle-4.2%20to%205.3-f98012)
+[![License: GPL v3 or later](https://img.shields.io/badge/License-GPL%20v3%20or%20later-blue)](LICENSE)
 
-# Required min versions
-- Moodle: 4.2+
-- SEB Server 2.0
+This plugin (`quizaccess_sebserver`) connects Moodle quizzes to [SEB Server](https://github.com/SafeExamBrowser/seb-server),
+the server application for managing and monitoring exams with [Safe Exam Browser](https://safeexambrowser.org) (SEB).
+Teachers prepare a SEB Server exam in the quiz settings, students start Safe Exam Browser from the quiz page, and
+supervisors open the monitoring without a separate login. ETH Zurich develops and maintains the plugin.
 
-# Installation
-MOODLE_DIR/mod/quiz/accessrule/sebserver
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [First-time setup](#first-time-setup)
+- [Use in a quiz](#use-in-a-quiz)
+- [Capabilities](#capabilities)
+- [Web services](#web-services)
+- [Data protection](#data-protection)
+- [Documentation and support](#documentation-and-support)
 
-# Service
- * Fullname: SEB-Server Webservice
- * Shortname: SEB-Server-Webservice
-# Web Service Functions
-For up-to-date documentation/arguments/returns: MOODLE_URL/admin/webservice/documentation.php
+## Features
 
-# First time setup:
-- In /admin/settings.php?section=optionalsubsystems
-1. Enable enablewebservices
-2. Enable enablemobilewebservice (Optional)
+| For | Feature |
+|---|---|
+| Teachers | Enable SEB Server for a quiz and select an exam template that was prepared in SEB Server |
+| Teachers | Open the SEB Server monitoring of the quiz with automatic login |
+| Students | Start Safe Exam Browser from the quiz page, with automatic login and the correct configuration |
+| Students | Download the configuration file and open it manually |
+| Administrators | Prepare the web service access in one step, on a page or on the command line |
+| Administrators | See the state of the connection and the available exam templates |
+| SEB Server | Read courses and quizzes, set the browser exam keys, create course and quiz backups |
 
-- In /admin/settings.php?section=webserviceprotocols
-Enable REST webservice.
+![Quiz settings with the SEB Server section: exam template, quit button, quit password](docs/screenshots/quiz-settings.png)
 
-- In /admin/settings.php?section=externalservices
-Click edit next to SebServer Webservice, then Show more -> Tick Can download files -> Tick Can Upload files
+## Requirements
 
-- In /user/editadvanced.php?id=-1
-Create a specific user for the Webservice.
+| Component | Version |
+|---|---|
+| Moodle | 4.2 to 5.3. Tested automatically on 4.5, 5.0, 5.1, 5.2 and 5.3 with PostgreSQL and MariaDB |
+| PHP | As required by the Moodle version. Tested on 8.1 to 8.4 |
+| SEB Server | 2.0 or later |
+| HTTPS | Required on Moodle for the automatic login in Safe Exam Browser |
 
-- In /admin/roles/check.php?contextid=1
-Check and add any possible missing capabilities of the created user to use the WebService. Usually a role creation with its capabilities that are specific to sebserver webservice is recommended.
-Note: inherit a role from editing-teacher role and make sure to add webservice/rest:use, and remove any unnecessary capabilities.
+One Moodle site can be connected to one SEB Server at a time.
 
-- In /admin/settings.php?section=externalservices
-Select that specific user to use Sebserver webservice.
+### Branches
 
-- In /admin/webservice/tokens.php?action=create
-Create a token for that specific user (make sure to select the service to be Seb Server)
+| Branch | Content |
+|---|---|
+| [`main`](https://github.com/ethz-let/moodle-quizaccess_sebserver/tree/main) | Standard version |
+| [`MOODLE_503_SEBVERSION_RESTRICTION`](https://github.com/ethz-let/moodle-quizaccess_sebserver/tree/MOODLE_503_SEBVERSION_RESTRICTION) | Standard version, and a restriction of the permitted Safe Exam Browser versions |
 
-- In /admin/settings.php?section=webservicesoverview
-Verify that:
-1. Enable web services	Yes
-2. Enable protocols	rest
+Select one and stay with it. [UPGRADING.md](UPGRADING.md) describes how to change between them.
 
-# Required capabilities:
-- System: webservice/rest:use, moodle/course:view, moodle/course:update, moodle/course:viewhiddencourses, mod/quiz:view
-- core_user_get_users_by_field
-Retrieve users' information for a specified unique field - If you want to do a user search, use core_user_get_users() or core_user_search_identity().
-moodle/user:viewdetails, moodle/user:viewhiddendetails, moodle/course:useremail, moodle/user:update
-- core_webservice_get_site_info
-Return some site info / user info / list web service functions
-- quizaccess_sebserver_backup_course
-Backup Course by its ID and type ("course" or "quiz" ID provided)
-Clone of minimum Course Editing Teacher (with moodle/backup:backupcourse, moodle/backup:backupsection, moodle/backup:backuptargetimport, moodle/backup:configure, moodle/backup:downloadfile, moodle/restore:uploadfile, moodle/backup:backupactivity, moodle/course:viewhiddencourses, moodle/course:viewhiddenactivities, mod/quiz:view, mod/quiz:manage, mod/quiz:preview, moodle/course:managefiles, moodle/course:managegroups, moodle/course:viewparticipants, report/participation:view etc)
-- quizaccess_sebserver_get_exams
-Return courses details and their quizzes
-- quizaccess_sebserver_get_restriction
-Get browser_keys and config_keys (not available on moodle) for certain quiz.
-- quizaccess_sebserver_set_exam_data
-Set exam data for imported exams via SebServer
-- quizaccess_sebserver_set_restriction
-Set browser_keys and config_keys (not available on moodle) for certain quiz.
-- Set connection of SebServer: quizaccess_sebserver_connection
-- Manage connection of SebServer: quizaccess/sebserver:managesebserverconnection
-- Delete connection of SebServer: quizaccess_sebserver_connection_delete
+## Installation
 
-# Optional capabilities:
-- Can use SebServer in a quiz: quizaccess/sebserver:canusesebserver
-- Can disable SebServer in a quiz: quizaccess/sebserver:candeletesebserver
-- Can use autologin to SebServer proctoring: quizaccess/sebserver:sebserverautologinlink
+1. Download the ZIP file of a [release](https://github.com/ethz-let/moodle-quizaccess_sebserver/releases).
+2. In Moodle, open **Site administration > Plugins > Install plugins** and upload the file.
 
-# Credits
-This plugin was made possible with the help and contribution of (in alphabetical order):
-- Andreas Hefti
-- ETH Zurich
-- Kristina Isacson
-- Luca Bösch
+Or with Git, from the Moodle directory. From Moodle 5.1 on, the path starts with `public/`:
 
+```bash
+git clone -b main https://github.com/ethz-let/moodle-quizaccess_sebserver.git mod/quiz/accessrule/sebserver
+php admin/cli/upgrade.php
+```
+
+## First-time setup
+
+### 1. Prepare Moodle
+
+Open **Site administration > Plugins > Activity modules > Quiz > SEB Server** and select **Open the setup**. The page
+shows what is missing. **Set up now** completes it:
+
+- Web services and the REST protocol are enabled.
+- The role **SEB-Server Webservice** is created with the [capabilities](#service-account) that SEB Server needs.
+- The account **SEB-Server Webservice** (`sebserver-webservice`) is created, gets this role, and is authorised for the web
+  service of the same name. Its password is random and not shown, because SEB Server uses only the token.
+- A token is created for this account. **Copy it. It is shown only once.**
+
+The page then signs in to the web service with this token, as SEB Server does, and shows whether that works.
+
+![Setup page before the setup, with the state of each part](docs/screenshots/setup.png)
+
+The same setup is available on the command line, for example for automated deployments:
+
+```bash
+sudo -u www-data php mod/quiz/accessrule/sebserver/cli/setup.php
+```
+
+With `--check` the script only reports the state, and exits with 1 if something is missing or does not work. Parts that already exist are
+never replaced, so both ways can be repeated. The [operations guide](docs/OPERATIONS.md#manual-setup) describes the
+manual setup.
+
+### 2. Connect SEB Server
+
+The plugin cannot be used until SEB Server is connected. Until then, the plugin settings show a notice.
+
+1. In SEB Server, create an **Assessment Tool Setup** of the type **Moodle with SEB Server Plugin**.
+2. Enter the address of Moodle and the token as access token.
+3. Activate the Assessment Tool Setup. SEB Server then registers the connection in Moodle.
+
+![Setup page after the setup, with the remaining steps and the result of the connection test](docs/screenshots/setup-complete.png)
+
+### 3. Check the connection
+
+The plugin settings now show the connection and the exam templates that SEB Server offers to teachers. **Test the
+connection** on the setup page also checks whether Moodle can reach SEB Server and trusts its certificate.
+
+![Plugin settings with the connection and the exam templates](docs/screenshots/settings.png)
+
+## Use in a quiz
+
+1. In the quiz settings, open **SEB Server** and set **Enable SEB Server** to **Yes**.
+2. Select an exam template, enter the quit password and save. Moodle creates the exam in SEB Server.
+3. Teachers find the buttons for Safe Exam Browser and for the monitoring on the quiz page.
+
+![Quiz page for teachers, with the button for the SEB Server monitoring](docs/screenshots/teacher-view.png)
+
+Students see the buttons that start Safe Exam Browser or download the configuration.
+
+![Quiz page for students](docs/screenshots/student-view.png)
+
+To change the template or the quit password later, disable SEB Server for the quiz, save, and enable it again.
+
+## Capabilities
+
+| Capability | Allows | Default roles |
+|---|---|---|
+| `quizaccess/sebserver:canusesebserver` | Enable SEB Server for a quiz | Manager, course creator, editing teacher |
+| `quizaccess/sebserver:candeletesebserver` | Disable SEB Server for a quiz | Manager, course creator, editing teacher |
+| `quizaccess/sebserver:sebserverautologinlink` | Open the SEB Server monitoring | Manager, editing teacher |
+| `quizaccess/sebserver:managesebserverconnection` | Set and delete the connection | None. Only the service account needs it |
+
+### Service account
+
+The setup gives these capabilities to the role of the service account, in the system context:
+
+| Capability | Purpose |
+|---|---|
+| `webservice/rest:use` | Use the REST protocol |
+| `quizaccess/sebserver:managesebserverconnection` | Set and delete the connection |
+| `moodle/course:view` | Read courses without enrolment |
+| `moodle/course:update` | Read all details of courses |
+| `moodle/course:viewhiddencourses` | Include hidden courses |
+| `moodle/course:viewhiddenactivities` | Include hidden quizzes |
+| `moodle/course:useremail` | Show the email address of participants |
+| `moodle/user:viewdetails` | Show the names of participants |
+| `moodle/user:viewhiddendetails` | Show the names of participants |
+| `moodle/user:viewalldetails` | Show the username of participants |
+| `moodle/site:viewuseridentity` | Show the email address and ID number of participants |
+| `moodle/backup:backupcourse` | Create backups |
+| `moodle/backup:downloadfile` | List and download backups |
+| `moodle/restore:userinfo` | Download backups |
+| `mod/quiz:view` | Read quizzes |
+| `mod/quiz:manage` | Set exam data, browser exam keys and configuration |
+
+## Web services
+
+The service **SEB-Server Webservice** contains the functions below. Their parameters are documented in Moodle under
+**Site administration > Server > Web services > API documentation**.
+
+| Function | Purpose |
+|---|---|
+| `quizaccess_sebserver_connection` | Set the connection to SEB Server |
+| `quizaccess_sebserver_connection_delete` | Delete the connection |
+| `quizaccess_sebserver_get_exams` | List courses and their quizzes |
+| `quizaccess_sebserver_set_exam_data` | Set or delete the exam data of a quiz |
+| `quizaccess_sebserver_get_restriction` | Read the browser exam keys of a quiz |
+| `quizaccess_sebserver_set_restriction` | Set the browser exam keys of a quiz |
+| `quizaccess_sebserver_backup_course` | Create a backup of a course or quiz |
+| `core_webservice_get_site_info`, `core_user_get_users_by_field` | Moodle functions that SEB Server uses |
+
+## Data protection
+
+- When a teacher opens the monitoring, their user ID, username, name, email address, ID number and time zone are sent to
+  SEB Server to log them in there.
+- During an attempt, the user ID, username, email address and ID number of the student are added to the response headers.
+  Safe Exam Browser passes them on, so that SEB Server can show who is taking the exam.
+- In Moodle, the plugin stores login keys that expire after 15 minutes. It stores no other personal data.
+
+The plugin implements the Moodle privacy API with this information.
+
+## Documentation and support
+
+| Document | Content |
+|---|---|
+| [Operations guide](docs/OPERATIONS.md) | Manual setup, network, monitoring, troubleshooting |
+| [CHANGELOG.md](CHANGELOG.md) | Changes in each release |
+| [UPGRADING.md](UPGRADING.md) | What administrators have to do when upgrading |
+| [SUPPORT.md](SUPPORT.md) | Where to ask questions |
+| [SECURITY.md](SECURITY.md) | How to report a vulnerability |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
+
+SEB Server has its own [documentation](https://seb-server.readthedocs.io).
+
+## Credits
+
+In alphabetical order: Andreas Hefti, ETH Zurich, Kristina Isacson, Luca Bösch, Nexterday.
+
+## License
+
+Copyright ETH Zurich. This program is free software under the [GNU General Public License](LICENSE), version 3 or later.
+It is distributed without any warranty.

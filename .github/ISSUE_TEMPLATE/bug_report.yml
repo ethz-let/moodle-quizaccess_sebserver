@@ -1,0 +1,60 @@
+name: Bug report
+description: Report an error in the plugin
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove tokens, passwords, host names and personal data from logs and screenshots.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin release and branch
+      placeholder: 2.2.0, main
+    validations:
+      required: true
+  - type: input
+    id: moodle
+    attributes:
+      label: Moodle version
+      placeholder: 5.3.2
+    validations:
+      required: true
+  - type: input
+    id: sebserver
+    attributes:
+      label: SEB Server version
+      placeholder: 2.2.3
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: PHP version and database
+      placeholder: PHP 8.3, PostgreSQL 17
+  - type: input
+    id: client
+    attributes:
+      label: Safe Exam Browser version and operating system
+      placeholder: 3.7.0, Windows 11
+  - type: textarea
+    id: logs
+    attributes:
+      label: Messages and logs
+      render: text
