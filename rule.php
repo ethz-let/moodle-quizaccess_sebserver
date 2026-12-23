@@ -189,10 +189,12 @@ class quizaccess_sebserver extends access_rule_base {
         $canusesebserver = has_capability('quizaccess/sebserver:canusesebserver', $context);
         $candeletesebserver = has_capability('quizaccess/sebserver:candeletesebserver', $context);
 
-        if (!$ineditmode && $canusesebserver && $connection) { // Create Mode.
+        if (!$ineditmode && $canusesebserver && $connection) {
+            // Create Mode.
             $enableselectchange = [];
         }
-        if ($ineditmode && $candeletesebserver && $connection) { // Edit Mode.
+        if ($ineditmode && $candeletesebserver && $connection) {
+            // Edit Mode.
             $enableselectchange = [];
         }
 
