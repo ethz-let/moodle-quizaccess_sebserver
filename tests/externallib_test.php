@@ -136,6 +136,35 @@ final class externallib_test extends \advanced_testcase {
     }
 
     /**
+     * SEB Server sets, reads and deletes the browser exam keys, without sending config keys.
+     */
+    public function test_restriction(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+        $DB->insert_record('quizaccess_sebserver', (object) [
+            'sebserverquizid' => $quiz->id,
+            'sebserverenabled' => 1,
+            'sebserverrestricted' => 0,
+        ]);
+        $key = str_repeat('ab', 32);
+
+        $response = $this->call('set_restriction', ['quizid' => $quiz->id, 'browserkeys' => [$key]]);
+        $this->assertFalse($response['error'], json_encode($response));
+        $this->assertSame([$key], $response['data']['data'][0]['browserkeys'], json_encode($response));
+
+        $response = $this->call('get_restriction', ['quizid' => $quiz->id]);
+        $this->assertSame([$key], $response['data']['data'][0]['browserkeys'], json_encode($response));
+
+        $response = $this->call('set_restriction', ['quizid' => $quiz->id]);
+        $this->assertSame('restrictiondeleted', $response['data']['warnings'][0]['warningcode']);
+        $this->assertEquals(0, $DB->get_field('quizaccess_sebserver', 'sebserverrestricted', ['sebserverquizid' => $quiz->id]));
+    }
+
+    /**
      * Course and quiz backups work and keep the site's automated backup settings.
      */
     public function test_backup_course(): void {
