@@ -3,6 +3,13 @@
 Releases before 2.2.0 are listed under
 [GitHub releases](https://github.com/ethz-let/moodle-quizaccess_sebserver/releases).
 
+## Unreleased
+
+### Changed
+
+- `composer.json` is rewritten. It now requires `moodle/composer-installer`, which places the plugin in the Moodle
+  directory. The README describes the installation with Composer.
+
 ## 2.2.0-sebversion (2026-12-23)
 
 Read [UPGRADING.md](UPGRADING.md) before you install this release.
