@@ -18,7 +18,7 @@
  * Global configuration settings for the quizaccess_sebserverserver plugin.
  *
  * @package    quizaccess_sebserver
- * @author     ETH Zurich (moodle@id.ethz.ch)
+ * @author     Nexterday
  * @copyright  2024 ETH Zurich
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -28,9 +28,7 @@ defined('MOODLE_INTERNAL') || die;
 global $ADMIN;
 
 if ($hassiteconfig) {
-
-    if($record = $DB->get_record('config_plugins', ['plugin' => 'quizaccess_sebserver', 'name' => 'connection'])) {
-
+    if ($record = $DB->get_record('config_plugins', ['plugin' => 'quizaccess_sebserver', 'name' => 'connection'])) {
         $table = new html_table();
         $conndetails = json_decode($record->value);
         $table->data[] = ['<strong>' . get_string('connectionid', 'quizaccess_sebserver') . '</strong>',
@@ -50,8 +48,8 @@ if ($hassiteconfig) {
             if (!isset($templatedetails->{'template_description'})) {
                 $templatedetails->{'template_description'} = '';
             }
-            $template->data[] = [$templatedetails->{'template_id'} , $templatedetails->{'template_name'},
-                                 $templatedetails->{'template_description'}
+            $template->data[] = [$templatedetails->{'template_id'}, $templatedetails->{'template_name'},
+                                 $templatedetails->{'template_description'},
                                 ];
         }
         $examtemplatestable = html_writer::table($template);
@@ -67,6 +65,6 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_heading(
         'quizaccess_sebserver/sebserverconnectiondetails',
         get_string('setting:sebserverconnectiondetails', 'quizaccess_sebserver'),
-        $connectiondetails)
-    );
+        $connectiondetails
+    ));
 }

@@ -21,8 +21,9 @@
  * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
- // No login check is expected here because it related to login key.
- // @codingStandardsIgnoreLine
+
+// No login check is expected here because it related to login key.
+// phpcs:ignore moodle.Files.RequireLogin.Missing
 require_once('../../../../config.php');
 
 $id = required_param('id', PARAM_INT);
@@ -34,12 +35,14 @@ $context = context_system::instance();
 $PAGE->set_context($context);
 
 $params = ['cnfg' => $urltogo];
-$middleman = new moodle_url('/mod/quiz/accessrule/sebserver/middleman.php?',
-                            $params);
-$dielink = ' <a href="'.$CFG->wwwroot.'">' . get_string('continue') . '</a>';
+$middleman = new moodle_url(
+    '/mod/quiz/accessrule/sebserver/middleman.php?',
+    $params
+);
+$dielink = ' <a href="' . $CFG->wwwroot . '">' . get_string('continue') . '</a>';
 // Check if the user is already logged-in.
 if (isloggedin() && !isguestuser()) {
-    delete_user_key( 'quizaccess_sebserver', $userid, $id);
+    delete_user_key('quizaccess_sebserver', $userid, $id);
     if ($USER->id == $userid) {
         redirect($middleman);
         exit;
@@ -58,8 +61,10 @@ if (!is_https()) {
      die(get_string('httpsrequired', 'tool_mobile') . $dielink);
 }
 
-if (has_capability('moodle/site:config', context_system::instance(), $userid) ||
-    is_siteadmin($userid)) {
+if (
+    has_capability('moodle/site:config', context_system::instance(), $userid) ||
+    is_siteadmin($userid)
+) {
      die(get_string('autologinnotallowedtoadmins', 'tool_mobile') . $dielink);
 }
 
@@ -67,7 +72,7 @@ if (has_capability('moodle/site:config', context_system::instance(), $userid) ||
 if (!$keyrec = $DB->get_record('user_private_key', ['script' => 'quizaccess_sebserver', 'value' => $key, 'instance' => $id])) {
     // Check if the user is already logged-in.
     if (isloggedin() && !isguestuser()) {
-        delete_user_key( 'quizaccess_sebserver', $userid, $id);
+        delete_user_key('quizaccess_sebserver', $userid, $id);
         if ($USER->id == $userid) {
             redirect($middleman);
             exit;
