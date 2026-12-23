@@ -1,10 +1,28 @@
 {
     "name": "ethz-let/moodle-quizaccess_sebserver",
-    "license": "GPL-3.0-or-later",
-    "description": "SEB Server plugin for moodle. This plugin works only with SEB Server version 2.0.",
+    "description": "Connects Moodle quizzes to SEB Server, for exams with Safe Exam Browser and a restriction of the permitted browser versions.",
     "type": "moodle-quizaccess",
-    "homepage": "https://github.com/ethz-let/moodle-quizaccess_sebserver",
+    "keywords": [
+        "moodle",
+        "quiz",
+        "safe-exam-browser",
+        "seb-server",
+        "e-assessment"
+    ],
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "ETH Zurich",
+            "homepage": "https://ethz.ch"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/ethz-let/moodle-quizaccess_sebserver/issues",
+        "source": "https://github.com/ethz-let/moodle-quizaccess_sebserver",
+        "docs": "https://github.com/ethz-let/moodle-quizaccess_sebserver/blob/MOODLE_503_SEBVERSION_RESTRICTION/README.md"
+    },
     "require": {
-        "moodle/lms": ">=4.2.0 <5.4.0"
+        "moodle/moodle": ">=4.2 <5.4",
+        "moodle/composer-installer": "^1.0"
     }
 }

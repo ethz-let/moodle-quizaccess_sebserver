@@ -66,6 +66,15 @@ git clone -b MOODLE_503_SEBVERSION_RESTRICTION https://github.com/ethz-let/moodl
 php admin/cli/upgrade.php
 ```
 
+Or with Composer, from Moodle 5.2 on. Moodle must already be installed and
+[managed with Composer](https://moodledev.io/docs/5.3/guides/composer). Run the commands in the root directory of the
+site, and then the Moodle upgrade:
+
+```bash
+composer config repositories.sebserver vcs https://github.com/ethz-let/moodle-quizaccess_sebserver
+composer require ethz-let/moodle-quizaccess_sebserver:dev-MOODLE_503_SEBVERSION_RESTRICTION
+```
+
 ## First-time setup
 
 ### 1. Prepare Moodle
