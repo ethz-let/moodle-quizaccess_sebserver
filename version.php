@@ -25,10 +25,10 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026122300;
+$plugin->version   = 2026122301;
 $plugin->requires  = 2023042400.00; // Requires Moodle 4.2.
 $plugin->supported = [402, 503];
 $plugin->cron      = 0;
 $plugin->component = 'quizaccess_sebserver';
 $plugin->maturity  = MATURITY_BETA;
-$plugin->release   = '2.1.2 (SEB clients versions restriction)';
+$plugin->release   = '2.2.0-sebversion (SEB client version restriction)';

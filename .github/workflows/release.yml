@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+      - 'MOODLE_*'
+    paths:
+      - version.php
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Create the release if this version has none
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^$plugin->version *= *\([0-9]*\).*/\1/p' version.php)
+          release=$(sed -n "s/^\$plugin->release *= *'\([^']*\)'.*/\1/p" version.php)
+          number=${release%% *}
+          if [ -z "$version" ] || [ -z "$number" ]; then
+            echo "Could not read version.php" >&2
+            exit 1
+          fi
+          tag="v$number"
+          if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+            echo "$tag already exists."
+            exit 0
+          fi
+          awk -v ver="$number" '
+            $1 == "##" && $2 == ver { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "CHANGELOG.md has no entry for $number" >&2
+            exit 1
+          fi
+          zip="quizaccess_sebserver-$number.zip"
+          git archive --format=zip --prefix=sebserver/ -o "$zip" HEAD
+          latest=--latest=false
+          if [ "$GITHUB_REF_NAME" = main ]; then latest=--latest; fi
+          gh release create "$tag" "$zip" --target "$GITHUB_SHA" --title "$release ($version)" \
+            --notes-file notes.md "$latest"

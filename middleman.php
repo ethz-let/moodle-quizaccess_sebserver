@@ -18,6 +18,7 @@
  * Middle man page to trick seb client in order to pass the blackhole.
  *
  * @package    quizaccess_sebserver
+ * @author     Nexterday
  * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -25,14 +26,11 @@
 // phpcs:ignore moodle.Files.RequireLogin.Missing
 require_once('../../../../config.php');
 
-$urltogo = optional_param('cnfg', $CFG->wwwroot, PARAM_RAW);
+$urltogo = optional_param('cnfg', '', PARAM_LOCALURL);
 $urltogo = $urltogo ?: $CFG->wwwroot;
 
 require_login();
 
-if (strpos($urltogo, $CFG->wwwroot) === false) {
-    $urltogo = $CFG->wwwroot;
-}
 if (isguestuser()) {
     die(get_string('noguest', 'error'));
 }
@@ -43,4 +41,4 @@ $PAGE->set_pagelayout('redirect');  // No header and footer needed.
 $PAGE->set_title(get_string('pageshouldredirect', 'moodle'));
 
 $CFG->docroot = false;
-echo '<meta http-equiv="refresh" content="0; url=' . $urltogo . '" />';
+echo '<meta http-equiv="refresh" content="0; url=' . s($urltogo) . '" />';

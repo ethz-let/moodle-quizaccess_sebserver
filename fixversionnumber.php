@@ -18,6 +18,7 @@
  * Middle man page to trick seb client in order to pass the blackhole.
  *
  * @package    quizaccess_sebserver
+ * @author     Nexterday
  * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -28,5 +29,20 @@ if (!is_siteadmin()) {
     die('Admin only');
 }
 // Update plugin and version below.
-set_config('version', '2026062300', 'quizaccess_sebserver');
-echo "SebServer plugin version in database has been fixed (set to 2026062300)";
+$version = '2026062300';
+if (!optional_param('confirm', false, PARAM_BOOL)) {
+    $url = new moodle_url('/mod/quiz/accessrule/sebserver/fixversionnumber.php');
+    $PAGE->set_url($url);
+    $PAGE->set_context(context_system::instance());
+    echo $OUTPUT->header();
+    echo $OUTPUT->confirm(
+        get_string('fixversionconfirm', 'quizaccess_sebserver', $version),
+        new moodle_url($url, ['confirm' => 1]),
+        new moodle_url('/admin/index.php')
+    );
+    echo $OUTPUT->footer();
+    exit;
+}
+require_sesskey();
+set_config('version', $version, 'quizaccess_sebserver');
+redirect(new moodle_url('/admin/index.php'));

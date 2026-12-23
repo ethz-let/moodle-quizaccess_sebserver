@@ -18,6 +18,7 @@
  * A script to serve files from web service client
  *
  * @package    quizaccess_sebserver
+ * @author     Nexterday
  * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -65,6 +66,7 @@ $enabledfiledownload = (int) ($authenticationinfo['service']->downloadfiles);
 if (empty($enabledfiledownload)) {
     throw new webservice_access_exception('Web service file downloading must be enabled in external service settings');
 }
+require_capability('moodle/backup:downloadfile', $context);
 
 $result = [];
 // Get course-level backups (course or quiz).
