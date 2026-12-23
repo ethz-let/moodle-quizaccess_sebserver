@@ -17,6 +17,8 @@
 {{!
     @template quizaccess_sebserver/versionerror
 
+    @author Nexterday
+
     versionerror container.
 
     Example context (json):
@@ -32,14 +34,14 @@
         <div>
             {{#str}}invalidversionmsg , quizaccess_sebserver{{/str}}
 <br>
-<b>{{#str}}currentversion , quizaccess_sebserver{{/str}}:</b> {{{foundversion}}}
+<b>{{#str}}currentversion , quizaccess_sebserver{{/str}}:</b> {{foundversion}}
 <br />
 <b>{{#str}}requiredversions , quizaccess_sebserver{{/str}}:</b> <ul>{{{requiredversions}}}</ul>
 
         </div>
 </div>
     <br>
-        <div class="p-3 mb-2 bg-light text-dark">
+        <div class="p-3 mb-2 border rounded">
 
             {{#str}}howtofixversionerror , quizaccess_sebserver{{/str}}
 

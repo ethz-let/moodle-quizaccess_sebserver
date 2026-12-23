@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerability
+    url: https://github.com/ethz-let/moodle-quizaccess_sebserver/security/advisories/new
+    about: Report vulnerabilities privately, not in a public issue.
+  - name: Setup and troubleshooting
+    url: https://github.com/ethz-let/moodle-quizaccess_sebserver/blob/main/docs/OPERATIONS.md#troubleshooting
+    about: Solutions for common problems with the connection.
+  - name: SEB Server
+    url: https://github.com/SafeExamBrowser/seb-server/issues
+    about: Problems in SEB Server itself.

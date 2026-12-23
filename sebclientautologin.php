@@ -18,6 +18,7 @@
  * Auto-login end-point, a user can be fully authenticated in the site providing a valid key.
  *
  * @package    quizaccess_sebserver
+ * @author     Nexterday
  * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -29,7 +30,7 @@ require_once('../../../../config.php');
 $id = required_param('id', PARAM_INT);
 $userid = required_param('userid', PARAM_INT);
 $key = required_param('key', PARAM_ALPHANUMEXT);
-$urltogo = optional_param('urltogo', $CFG->wwwroot, PARAM_RAW);
+$urltogo = optional_param('urltogo', '', PARAM_LOCALURL);
 $urltogo = $urltogo ?: $CFG->wwwroot;
 $context = context_system::instance();
 $PAGE->set_context($context);
