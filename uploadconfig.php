@@ -26,6 +26,7 @@
  *              to a draft area in separate requests. If it is 0, a new draftid will be generated.
  *
  * @package    quizaccess_sebserver
+ * @author     Nexterday
  * @copyright  ETH Zurich 2024
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -64,6 +65,7 @@ if (! $cm = get_coursemodule_from_instance('quiz', $quizid)) {
     throw new \moodle_exception('Uknown quiz with id: ' . $quizid);
 }
 $context = context_module::instance($cm->id);
+require_capability('mod/quiz:manage', $context);
 
 $fs = get_file_storage();
 
@@ -148,15 +150,8 @@ foreach ($files as $file) {
         continue;
     }
 
-    // Copy the file into temp.
     $realfilename = 'SEBServerSettings.seb';
-    $destinationdir = $CFG->tempdir . '/sebserver';
-    if (!is_dir($destinationdir)) {
-        mkdir($destinationdir, 0777, true);
-    }
-    $destinationfile = $destinationdir . '/' . $realfilename;
-    file_put_contents($destinationfile, $file);
-    // Generate componenet file.
+    // Generate component file.
     $filerecord = new stdClass();
     $filerecord->component = 'quizaccess_sebserver';
     $filerecord->contextid = $context->id;
@@ -178,9 +173,7 @@ foreach ($files as $file) {
     if ($existingfile) {
           $fs->delete_area_files($filerecord->contextid, $filerecord->component, $filerecord->filearea);
     }
-    if ($storedfile = $fs->create_file_from_pathname($filerecord, $destinationfile)) {
-        unlink($destinationfile);
-    }
+    $storedfile = $fs->create_file_from_pathname($filerecord, $file->filepath);
     $results[] = $filerecord;
 
     // Log the event when a file is uploaded to the draft area.

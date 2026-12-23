@@ -1,0 +1,120 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+    @template quizaccess_sebserver/setup
+
+    @author Nexterday
+
+    First-time setup of the web service access for SEB Server.
+
+    Example context (json):
+    {
+        "action": "https://moodle.example.com/mod/quiz/accessrule/sebserver/setup.php",
+        "sesskey": "abc",
+        "steps": [{"name": "Web services are enabled", "complete": true}, {"name": "Token exists", "complete": false}],
+        "complete": false,
+        "done": false,
+        "haschecks": true,
+        "checks": [{"name": "Moodle answers SEB Server", "ok": true, "detail": "Signed in as sebserver-webservice"}],
+        "connected": false,
+        "name": "SEB-Server Webservice",
+        "error": "",
+        "token": "",
+        "wwwroot": "https://moodle.example.com",
+        "https": true,
+        "username": "sebserver-webservice",
+        "hasuser": false,
+        "capabilities": "webservice/rest:use, mod/quiz:view",
+        "tokensurl": "https://moodle.example.com/admin/webservice/tokens.php",
+        "settingsurl": "https://moodle.example.com/admin/settings.php"
+    }
+}}
+<div class="quizaccess_sebserver-setup">
+    <h2>{{#str}}setup:title, quizaccess_sebserver{{/str}}</h2>
+    <p>{{#str}}setup:intro, quizaccess_sebserver{{/str}}</p>
+    {{#error}}<div class="alert alert-danger" role="alert">{{error}}</div>{{/error}}
+    {{^https}}<div class="alert alert-warning" role="alert">{{#str}}setup:nohttps, quizaccess_sebserver{{/str}}</div>{{/https}}
+    {{#done}}<div class="alert alert-success" role="alert">{{#str}}setup:done, quizaccess_sebserver{{/str}}</div>{{/done}}
+
+    {{#complete}}{{^connected}}
+        <section class="card border-primary mb-4" id="quizaccess_sebserver-next">
+            <div class="card-body">
+                <h3 class="card-title">{{#str}}setup:next, quizaccess_sebserver{{/str}}</h3>
+                <ol class="mb-0">
+                    <li class="mb-3">
+                        {{#token}}
+                            {{#str}}setup:next_token, quizaccess_sebserver{{/str}}
+                            <div class="my-2"><code id="quizaccess_sebserver-token" class="border rounded p-2 d-inline-block">{{token}}</code></div>
+                        {{/token}}
+                        {{^token}}{{#str}}setup:tokenkept, quizaccess_sebserver, {{tokensurl}}{{/str}}{{/token}}
+                    </li>
+                    <li class="mb-3">
+                        {{#str}}setup:next_create, quizaccess_sebserver{{/str}}
+                        <div class="my-2"><code class="border rounded p-2 d-inline-block">{{wwwroot}}</code></div>
+                    </li>
+                    <li class="mb-3">{{#str}}setup:next_activate, quizaccess_sebserver{{/str}}</li>
+                    <li>{{#str}}setup:next_quiz, quizaccess_sebserver{{/str}}</li>
+                </ol>
+            </div>
+        </section>
+    {{/connected}}{{/complete}}
+    {{#connected}}<div class="alert alert-info">{{#str}}setup:connected, quizaccess_sebserver{{/str}}</div>{{/connected}}
+
+    {{#haschecks}}
+        <h3>{{#str}}setup:checktitle, quizaccess_sebserver{{/str}}</h3>
+        <ul class="list-group mb-3" id="quizaccess_sebserver-check">
+            {{#checks}}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{name}}<br><small>{{detail}}</small></span>
+                    {{#ok}}<strong class="text-success">{{#str}}setup:works, quizaccess_sebserver{{/str}}</strong>{{/ok}}
+                    {{^ok}}<strong class="text-danger">{{#str}}setup:failed, quizaccess_sebserver{{/str}}</strong>{{/ok}}
+                </li>
+            {{/checks}}
+        </ul>
+    {{/haschecks}}
+
+    <h3>{{#str}}setup:status, quizaccess_sebserver{{/str}}</h3>
+    <ul class="list-group mb-3">
+        {{#steps}}
+            <li class="list-group-item d-flex justify-content-between">
+                <span>{{name}}</span>
+                {{#complete}}<strong class="text-success">{{#str}}setup:complete, quizaccess_sebserver{{/str}}</strong>{{/complete}}
+                {{^complete}}<strong>{{#str}}setup:missing, quizaccess_sebserver{{/str}}</strong>{{/complete}}
+            </li>
+        {{/steps}}
+    </ul>
+    <form method="post" action="{{action}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        {{^complete}}
+            {{^hasuser}}
+                <div class="mb-3">
+                    <label for="quizaccess_sebserver-username">{{#str}}setup:username, quizaccess_sebserver{{/str}}</label>
+                    <input type="text" class="form-control" id="quizaccess_sebserver-username" name="username" value="{{username}}"
+                        maxlength="100" required>
+                </div>
+            {{/hasuser}}
+            <details class="mb-3">
+                <summary>{{#str}}setup:capabilities, quizaccess_sebserver{{/str}}</summary>
+                <small>{{capabilities}}</small>
+            </details>
+            <button type="submit" class="btn btn-primary">{{#str}}setup:run, quizaccess_sebserver{{/str}}</button>
+        {{/complete}}
+        {{#complete}}
+            <button type="submit" class="btn btn-secondary" name="check" value="1">{{#str}}setup:check, quizaccess_sebserver{{/str}}</button>
+        {{/complete}}
+    </form>
+    <p class="mt-3"><a href="{{settingsurl}}">{{#str}}setup:back, quizaccess_sebserver{{/str}}</a></p>
+</div>

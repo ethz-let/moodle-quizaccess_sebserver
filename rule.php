@@ -750,6 +750,14 @@ class quizaccess_sebserver extends access_rule_base {
         }
     }
     /**
+     * Whether the TLS certificate of SEB Server is checked. Only an explicit "no" turns this off.
+     *
+     * @return bool
+     */
+    private static function verify_tls(): bool {
+        return get_config('quizaccess_sebserver', 'verifytls') !== '0';
+    }
+    /**
      * Calls Rest API of SebServer.
      *
      * @param string $url end point.
@@ -764,8 +772,8 @@ class quizaccess_sebserver extends access_rule_base {
         $ch = curl_init();
         $data = http_build_query($data, '&amps;', '&');
         curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, self::verify_tls());
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, self::verify_tls() ? 2 : 0);
         curl_setopt($ch, CURLOPT_AUTOREFERER, true);
         curl_setopt($ch, CURLOPT_TIMEOUT, 30);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
@@ -839,6 +847,9 @@ class quizaccess_sebserver extends access_rule_base {
         global $CFG, $DB;
         $conndetails = self::sebserverconnectiondetails();
         $error = '';
+        if (!$conndetails) {
+            return get_string('connectionnotsetupyet', 'quizaccess_sebserver');
+        }
         $function = '/seb_config';
         $params = ['id' => $conndetails[2],
                         'course_id' => $courseid,
@@ -856,23 +867,16 @@ class quizaccess_sebserver extends access_rule_base {
                                       'timeout' => 60,
                                       ],
                             'ssl' => [
-                                     'verify_peer' => false,
-                                     'verify_peer_name' => false,
+                                     'verify_peer' => self::verify_tls(),
+                                     'verify_peer_name' => self::verify_tls(),
                             ],
                            ];
         $curlcontext  = stream_context_create($binaryfileopts);
         $file = @file_get_contents($url, false, $curlcontext);
 
         if ($file !== false) {
-            // Copy the file into temp.
             $realfilename = 'SEBServerSettings.seb';
-            $destinationdir = $CFG->tempdir . '/sebserver';
-            if (!is_dir($destinationdir)) {
-                mkdir($destinationdir, 0777, true);
-            }
-            $destinationfile = $destinationdir . '/' . $realfilename;
-            file_put_contents($destinationfile, $file);
-            // Generate componenet file.
+            // Generate component file.
             $filerecord = new stdClass();
             $filerecord->component = 'quizaccess_sebserver';
             $filerecord->contextid = $contextid;
@@ -890,9 +894,7 @@ class quizaccess_sebserver extends access_rule_base {
                 $filerecord->filearea
             );
 
-            if ($storedfile = $fs->create_file_from_pathname($filerecord, $destinationfile)) {
-                unlink($destinationfile);
-            }
+            $fs->create_file_from_string($filerecord, $file);
         } else {
             $error = 'Error: ' . $function . ': ' . json_encode(error_get_last());
         }

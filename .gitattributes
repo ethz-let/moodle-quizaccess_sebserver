@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+
+# Not part of the installable package.
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/docs/screenshots export-ignore

@@ -18,6 +18,7 @@
  * External Web Service for SEB Auth Key
  *
  * @package    quizaccess_sebserver
+ * @author     Nexterday
  * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -87,7 +88,7 @@ class quizaccess_sebserver_external extends external_api {
         } else {
             $courseid = $id;
         }
-        $course = $DB->get_record('course', ['id' => $courseid], 'id', MUST_EXIST);
+        $course = $DB->get_record('course', ['id' => $courseid], 'id, shortname, fullname', MUST_EXIST);
         $coursecontext = context_course::instance($course->id);
         $contextid = $coursecontext->id;
 
@@ -104,8 +105,8 @@ class quizaccess_sebserver_external extends external_api {
         $bkupdata = [];
 
         $outcome = backup_cron_automated_helper::BACKUP_STATUS_OK;
+        $config = get_config('backup');
         if ($backuptype != 'quiz') {
-            $config = get_config('backup');
             $orgdir = $config->backup_auto_destination;
             $orgstorage = $config->backup_auto_storage;
             set_config('backup_auto_destination', '', 'backup');
@@ -251,6 +252,12 @@ class quizaccess_sebserver_external extends external_api {
         $bc->destroy();
         unset($bc);
 
+        // Restore the site's own settings before anything is thrown.
+        if ($backuptype != 'quiz') {
+            set_config('backup_auto_destination', $orgdir, 'backup');
+            set_config('backup_auto_storage', $orgstorage, 'backup');
+        }
+
         if (
             $outcome == backup_cron_automated_helper::BACKUP_STATUS_ERROR ||
             $outcome == backup_cron_automated_helper::BACKUP_STATUS_UNFINISHED
@@ -258,8 +265,6 @@ class quizaccess_sebserver_external extends external_api {
             // Reset unfinished to error.
             throw new moodle_exception('Automated backup for course: ' . $course->fullname . ' failed.');
         }
-        set_config('backup_auto_destination', $orgdir, 'backup');
-        set_config('backup_auto_storage', $orgstorage, 'backup');
         $bkupdata[] = [
             'status' => $outcome,
         ];
@@ -305,7 +310,8 @@ class quizaccess_sebserver_external extends external_api {
                 'courseid' => new external_multiple_structure(
                     new external_value(PARAM_INT, 'Course id'),
                     'List of course id. If empty return all courses except front page course.',
-                    VALUE_OPTIONAL
+                    VALUE_DEFAULT,
+                    []
                 ),
                 'conditions' => new external_value(
                     PARAM_TEXT,
@@ -388,10 +394,14 @@ class quizaccess_sebserver_external extends external_api {
             $perpage = 99999;
         }
 
+        if (!\quizaccess_sebserver\local\conditions::is_valid($conditions)) {
+            throw new moodle_exception('invalidconditions', 'quizaccess_sebserver');
+        }
+
         $wherecalled = 0;
         if ($filtercourses == 1) {
             if (!empty($conditions) && trim($conditions) != '') {
-                $sqlconditions = ' where ' . $conditions;
+                $sqlconditions = ' where (' . $conditions . ')';
                 $wherecalled = 1;
             } else {
                 $sqlconditions = '';
@@ -403,7 +413,7 @@ class quizaccess_sebserver_external extends external_api {
         }
         // Special case for top level search for all courses.
         $allcoursesincluded = 0;
-        if (max($courseid) == 0 && count($courseid) == 1 && $courseid[0] == 0) {
+        if (count($courseid) == 1 && reset($courseid) == 0) {
             $allcoursesincluded = 1;
         }
         if (!empty($courseid) && $allcoursesincluded != 1) {
@@ -482,7 +492,7 @@ class quizaccess_sebserver_external extends external_api {
                 $quizsqlconditions = str_ireplace('enddate', 'm.timeclose', $quizsqlconditions);
                 $quizsqlconditions = str_ireplace('timecreated', 'm.timecreated', $quizsqlconditions);
                 $quizsqlconditions = str_ireplace('fullname', 'm.name', $quizsqlconditions);
-                $quizsqlconditions = ' and ' . $quizsqlconditions;
+                $quizsqlconditions = ' and (' . $quizsqlconditions . ')';
             }
             // Speical case to list all quizes in filtered courses when shortname there.
             if (str_contains($quizsqlconditions, 'shortname')) {
@@ -930,12 +940,8 @@ class quizaccess_sebserver_external extends external_api {
             $quizcontextid = $quizcontext->id;
             $cmid = $quizcm->id;
             if (has_capability('mod/quiz:manage', $quizcontext)) {
-                if ($params['browserkeys']) {
-                    $bk = trim(implode("\n", $params['browserkeys']));
-                }
-                if ($params['configkeys']) {
-                    $ck = trim(implode("\n", $params['configkeys']));
-                }
+                $bk = trim(implode("\n", $params['browserkeys']));
+                $ck = trim(implode("\n", $params['configkeys']));
                 $bkempty = 0;
                 if (!$bk) {
                     $bkempty = 1;
@@ -1270,8 +1276,8 @@ class quizaccess_sebserver_external extends external_api {
             $params['quitlink'] = '';
             $params['showquitlink'] = 0;
         }
-        $nextquizid = $params['nextquizid'];
-        $nextcourseid = $params['nextcourseid'];
+        $nextquizid = $params['nextquizid'] ?? null;
+        $nextcourseid = $params['nextcourseid'] ?? null;
 
         $warnings = [];
         $success = false;
@@ -1280,6 +1286,10 @@ class quizaccess_sebserver_external extends external_api {
 
         $context = context_system::instance();
         self::validate_context($context);
+        if (!$cm = get_coursemodule_from_instance('quiz', $params['quizid'])) {
+            throw new moodle_exception('invalidcoursemodule');
+        }
+        require_capability('mod/quiz:manage', context_module::instance($cm->id));
         // Check to which quiz set the preference.
         try {
             $quizid = $params['quizid'];
@@ -1302,14 +1312,7 @@ class quizaccess_sebserver_external extends external_api {
         if (empty($params['addordelete']) && $params['addordelete'] != 0) {
             throw new moodle_exception('No Add or Delete option is selected.');
         }
-        if (
-            (empty($params['templateid']) && $params['templateid'] != 0) ||
-            is_null($params['templateid'])
-        ) {
-            $templateid = 0;
-        } else {
-            $templateid = $params['templateid'];
-        }
+        $templateid = $params['templateid'] ?? 0;
         if ($params['addordelete'] == 0) {
             if (!$result = $DB->delete_records('quizaccess_sebserver', ['sebserverquizid' => $quizid])) {
                 $success = false;

@@ -68,4 +68,119 @@ final class externallib_test extends \advanced_testcase {
         $this->assertEquals($quiz->id, $result['quizzes'][0]['id']);
         $this->assertSame('Final exam', $result['quizzes'][0]['name']);
     }
+
+    /**
+     * Calls a web service function as the current user.
+     *
+     * @param string $name The function, without the component.
+     * @param array $args The arguments.
+     * @return array
+     */
+    private function call(string $name, array $args): array {
+        $_POST['sesskey'] = sesskey();
+        return external_api::call_external_function('quizaccess_sebserver_' . $name, $args);
+    }
+
+    /**
+     * The filter that SEB Server sends works, and anything else is refused.
+     */
+    public function test_get_exams_conditions(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['shortname' => 'PH1', 'startdate' => 1700000000, 'enddate' => 0]);
+        $generator->create_course(['shortname' => 'PH2', 'startdate' => 1600000000, 'enddate' => 1600000001]);
+        $generator->create_module('quiz', ['course' => $course->id, 'name' => 'Final exam']);
+
+        $filter = '(startdate is null OR startdate = 0 OR startdate >= 1650000000) AND ' .
+            '(enddate is null or enddate = 0 OR enddate >= 1650000000)';
+        $response = $this->call('get_exams', ['conditions' => $filter, 'filtercourses' => 1]);
+        $this->assertFalse($response['error'], json_encode($response));
+        $names = array_column($response['data']['results'], 'shortname');
+        $this->assertContains('PH1', $names);
+        $this->assertNotContains('PH2', $names);
+
+        // The course list still applies when the filter contains OR.
+        $filter = "m.name LIKE '%PH%' OR shortname LIKE '%PH%'";
+        $response = $this->call('get_exams', ['courseid' => [$course->id], 'conditions' => $filter, 'filtercourses' => 1]);
+        $this->assertFalse($response['error'], json_encode($response));
+        $this->assertSame(['PH1'], array_column($response['data']['results'], 'shortname'));
+
+        $response = $this->call('get_exams', ['conditions' => 'id in (select id from {user})', 'filtercourses' => 1]);
+        $this->assertTrue($response['error']);
+        $this->assertSame('invalidconditions', $response['exception']->errorcode);
+    }
+
+    /**
+     * SEB Server can set the exam data without a following quiz, but only with the right to manage the quiz.
+     */
+    public function test_set_exam_data(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $quiz = $generator->create_module('quiz', ['course' => $course->id]);
+        $data = ['quizid' => $quiz->id, 'addordelete' => 1, 'templateid' => 5, 'showquitlink' => 1,
+            'quitlink' => 'https://seb.example.com/quit', 'quitsecret' => 'secret'];
+
+        $this->setUser($generator->create_and_enrol($course, 'student'));
+        $response = $this->call('set_exam_data', ['data' => $data]);
+        $this->assertTrue($response['error']);
+        $this->assertSame('nopermissions', $response['exception']->errorcode);
+        $this->assertFalse($DB->record_exists('quizaccess_sebserver', ['sebserverquizid' => $quiz->id]));
+
+        $this->setAdminUser();
+        $response = $this->call('set_exam_data', ['data' => $data]);
+        $this->assertFalse($response['error'], json_encode($response));
+        $this->assertEquals(5, $DB->get_field('quizaccess_sebserver', 'sebservertemplateid', ['sebserverquizid' => $quiz->id]));
+    }
+
+    /**
+     * SEB Server sets, reads and deletes the browser exam keys, without sending config keys.
+     */
+    public function test_restriction(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+        $DB->insert_record('quizaccess_sebserver', (object) [
+            'sebserverquizid' => $quiz->id,
+            'sebserverenabled' => 1,
+            'sebserverrestricted' => 0,
+        ]);
+        $key = str_repeat('ab', 32);
+
+        $response = $this->call('set_restriction', ['quizid' => $quiz->id, 'browserkeys' => [$key]]);
+        $this->assertFalse($response['error'], json_encode($response));
+        $this->assertSame([$key], $response['data']['data'][0]['browserkeys'], json_encode($response));
+
+        $response = $this->call('get_restriction', ['quizid' => $quiz->id]);
+        $this->assertSame([$key], $response['data']['data'][0]['browserkeys'], json_encode($response));
+
+        $response = $this->call('set_restriction', ['quizid' => $quiz->id]);
+        $this->assertSame('restrictiondeleted', $response['data']['warnings'][0]['warningcode']);
+        $this->assertEquals(0, $DB->get_field('quizaccess_sebserver', 'sebserverrestricted', ['sebserverquizid' => $quiz->id]));
+    }
+
+    /**
+     * Course and quiz backups work and keep the site's automated backup settings.
+     */
+    public function test_backup_course(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        set_config('backup_auto_destination', '/some/folder', 'backup');
+        set_config('backup_auto_storage', '2', 'backup');
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $quiz = $generator->create_module('quiz', ['course' => $course->id]);
+        foreach (['quiz' => $quiz->cmid, 'course' => $course->id] as $type => $id) {
+            $response = $this->call('backup_course', ['id' => $id, 'backuptype' => $type]);
+            $this->assertFalse($response['error'], json_encode($response));
+            $this->assertEquals(1, $response['data']['data'][0]['status']);
+            $this->assertSame('/some/folder', get_config('backup', 'backup_auto_destination'));
+            $this->assertSame('2', get_config('backup', 'backup_auto_storage'));
+        }
+    }
 }
