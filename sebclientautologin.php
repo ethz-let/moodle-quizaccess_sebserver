@@ -21,8 +21,9 @@
  * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
- // No login check is expected here because it related to login key.
- // @codingStandardsIgnoreLine
+
+// No login check is expected here because it related to login key.
+// phpcs:ignore moodle.Files.RequireLogin.Missing
 require_once('../../../../config.php');
 
 $id = required_param('id', PARAM_INT);

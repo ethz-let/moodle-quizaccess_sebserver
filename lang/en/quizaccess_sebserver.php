@@ -18,7 +18,7 @@
  * Strings for the quizaccess_sebserver plugin.
  *
  * @package   quizaccess_sebserver
- * @author    Kristina Isacson (kristina.isacson@id.ethz.ch)
+ * @author    Nexterday
  * @copyright 2024 ETH Zurich
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

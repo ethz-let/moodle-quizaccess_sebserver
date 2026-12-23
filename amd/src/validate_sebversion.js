@@ -16,22 +16,13 @@
 /**
  * Validate Safe Exam Browser access keys.
  *
- * @module     quizaccess_seb/validate_sebversion
- * @author     ETH Zurich
+ * @module     quizaccess_sebserver/validate_sebversion
+ * @author     Nexterday
  * @copyright  2026 ETH Zurich
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-
-define([
-    'core/config',
-    'core/ajax',
-    'core/notification',
-    'core/ajax',
-    'core/str',
-    'core/templates',
-    'core/local/modal/alert'
-], function($, Config, Notification, Ajax, Str, Templates, ModalAlert) {
+define(['core/ajax', 'core/notification', 'core/templates'], function(Ajax, Notification, Templates) {
 
     // SafeExamBrowser object will be automatically initialized if using the SafeExamBrowser application.
     window.SafeExamBrowser = window.SafeExamBrowser || null;
@@ -49,16 +40,16 @@ define([
         VERSIONERROR: 'quizaccess_sebserver/versionerror',
     };
 
-    exitLink = '';
-    requiredVersions = '';
-    foundVersion = '';
+    let exitLink = '';
+    let requiredVersions = '';
+    let foundVersion = '';
 
     /**
      * Manages view when access has been granted.
      */
-    function allowAccess(){
+    function allowAccess() {
         window.location.reload();
-    };
+    }
     /**
      * Add an alert to page to inform that Safe Exam Browser access is being checked.
      *
@@ -69,7 +60,7 @@ define([
             const alertRegion = window.document.querySelector(SELECTOR.MAIN);
             return Templates.prependNodeContents(alertRegion, html, js);
         }).catch(Notification.exception);
-    };
+    }
 
     /**
      * Remove the Safe Exam Browser access check alert from the page.
@@ -79,9 +70,7 @@ define([
         if (alert) {
             Templates.replaceNode(alert, '', '');
         }
-    };
-
-    // divs for version error messages.
+    }
 
     /**
      * Add an alert to page to inform that Safe Exam Browser access is being checked.
@@ -89,11 +78,16 @@ define([
      * @return {Promise}
      */
     function addVersionError() {
-        return Templates.render(TEMPLATE.VERSIONERROR, {exitlink: exitLink, foundversion: foundVersion, requiredversions: requiredVersions}).then((html, js) => {
+        const context = {
+            exitlink: exitLink,
+            foundversion: foundVersion,
+            requiredversions: requiredVersions,
+        };
+        return Templates.render(TEMPLATE.VERSIONERROR, context).then((html, js) => {
             const alertRegion = window.document.querySelector(SELECTOR.MAIN);
             return Templates.prependNodeContents(alertRegion, html, js);
         }).catch(Notification.exception);
-    };
+    }
 
     /**
      * Remove the Safe Exam Browser access check alert from the page.
@@ -103,9 +97,7 @@ define([
         if (alert) {
             Templates.replaceNode(alert, '', '');
         }
-    };
-    // END divs for version error messages.
-
+    }
     /**
      * Display validation failed modal.
      */
@@ -122,29 +114,23 @@ define([
     /**
      * Once the keys are fetched, action checking access.
      *
-     * @param {init} cmid Value of course module id of the quiz.
-     * @param {boolean} autoreconfigure Value of Moodle setting: quizaccess_seb/autoreconfigureseb.
+     * @param {number} cmid Value of course module id of the quiz.
      */
-    function checksebversion(cmid){
+    function checksebversion(cmid) {
         // Action opening up the quiz.
         validateSebVersion(cmid).then((response) => {
             // Show the alert for an extra second to allow user to see it.
             setTimeout(clearVersionLoadingAlert, 1000);
             setTimeout(clearVersionError, 1000);
             if (response.versionvalidated == true) {
-               allowAccess();
+                allowAccess();
             } else {
-                requiredVersionsArray = response.restrectedversions;
-               /* requiredVersions = '';
-                for(var i = 0; i < requiredVersionsArray.length; i++){
-                    for(var j = 0; j < requiredVersionsArray[i].length; j++){
-                        requiredVersions += "<li>" + requiredVersionsArray[i][j] + "</li>";
-                    }
-                }*/
+                const requiredVersionsArray = response.restrectedversions;
                 requiredVersions = "<li>" + requiredVersionsArray.join("</li><li>") + "</li>";
                 foundVersion = response.foundversion;
                 setTimeout(showVersionValidationFailedModal, 1000);
             }
+            return response;
         }).catch(err => {
             Notification.exception(err);
         });
@@ -153,7 +139,7 @@ define([
     /**
      * Validate keys in Moodle backend.
      *
-     * @param {init} cmid Value of course module id of the quiz.
+     * @param {number} cmid Value of course module id of the quiz.
      * @return {Promise}
      */
     function validateSebVersion(cmid) {
@@ -170,16 +156,16 @@ define([
 
     return {
         init: async function(cmid, exitlink) {
-                    // If the SafeExamBrowser object is instantiated, try and use it to fetch the access keys.
-                    if (window.SafeExamBrowser !== null) {
-                        await addVersionLoadingAlert();
-                        exitLink = exitlink;
-                        if (window.SafeExamBrowser.version !== null) {
-                            checksebversion(cmid);
-                        } else {
-                            setTimeout(showVersionValidationFailedModal, 1000);
-                        }
-                    }
+            // If the SafeExamBrowser object is instantiated, try and use it to fetch the access keys.
+            if (window.SafeExamBrowser !== null) {
+                await addVersionLoadingAlert();
+                exitLink = exitlink;
+                if (window.SafeExamBrowser.version !== null) {
+                    checksebversion(cmid);
+                } else {
+                    setTimeout(showVersionValidationFailedModal, 1000);
+                }
+            }
         }
-    }
+    };
 });

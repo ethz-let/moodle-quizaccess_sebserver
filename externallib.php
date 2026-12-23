@@ -21,14 +21,24 @@
  * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+use core_external\external_api;
+use core_external\external_description;
+use core_external\external_function_parameters;
+use core_external\external_multiple_structure;
+use core_external\external_single_structure;
+use core_external\external_value;
+use core_external\external_warnings;
+use core_external\util;
+
 defined('MOODLE_INTERNAL') || die();
 
-require_once($CFG->libdir . '/externallib.php');
 require_once($CFG->dirroot . '/mod/quiz/accessrule/sebserver/rule.php');
+
 /**
  * Service functions.
  */
-class quizaccess_sebserver_external extends external_api{
+class quizaccess_sebserver_external extends external_api {
     /**
      * Returns description of method parameters
      *
@@ -437,8 +447,8 @@ class quizaccess_sebserver_external extends external_api{
 
             $courseinfo = [];
             $courseinfo['id'] = $course->id;
-            $courseinfo['fullname'] = external_format_string($course->fullname, $context->id);
-            $courseinfo['shortname'] = external_format_string($course->shortname, $context->id);
+            $courseinfo['fullname'] = util::format_string($course->fullname, $context->id);
+            $courseinfo['shortname'] = util::format_string($course->shortname, $context->id);
             $courseinfo['startdate'] = $course->startdate;
             $courseinfo['enddate'] = $course->enddate;
 
@@ -516,7 +526,7 @@ class quizaccess_sebserver_external extends external_api{
                     foreach ($viewablefields as $field) {
                         $quizdetails[$field] = $quiz->{$field};
                         if ($field == 'name' || $field == 'intro') {
-                            $quizdetails[$field] = external_format_string($quiz->{$field}, $context->id);
+                            $quizdetails[$field] = util::format_string($quiz->{$field}, $context->id);
                         }
                     }
                     $returnedquizzes[] = $quizdetails;
@@ -912,7 +922,8 @@ class quizaccess_sebserver_external extends external_api{
                         'Quiz already has at least one attempt. You can not change restriction.'
                     );
                 }
-                if ($ckempty == 1 && $bkempty == 1) { // Delete restriction.
+                if ($ckempty == 1 && $bkempty == 1) {
+                    // Delete restriction.
                     $DB->set_field('quizaccess_sebserver', 'sebserverrestricted', 0, ['sebserverquizid' => $quizid]);
                     // Disable seb deeper integration regardless. See EMDL-1602.
                     $DB->delete_records('quizaccess_seb_quizsettings', ['quizid' => $quizid]);
@@ -953,7 +964,8 @@ class quizaccess_sebserver_external extends external_api{
 
                     // Get core seb settings.
                     $sebsettingsrec = $DB->get_record('quizaccess_seb_quizsettings', ['quizid' => $quizid]);
-                    if ($sebsettingsrec) { // Update.
+                    if ($sebsettingsrec) {
+                        // Update.
                         $sebsettings = new stdClass();
                         $sebsettings->id = $sebsettingsrec->id;
                         $sebsettings->quizid = $quizid;
@@ -966,7 +978,8 @@ class quizaccess_sebserver_external extends external_api{
                         if (!$updaterec = $DB->update_record('quizaccess_seb_quizsettings', $sebsettings)) {
                             throw new moodle_exception('Failed to update SEB Deeper record: ' . $sebsettingsrec->id);
                         }
-                    } else { // Insert.
+                    } else {
+                        // Insert.
                         $sebsettings = new stdClass();
                         $sebsettings->quizid = $quizid;
                         $sebsettings->cmid = $cmid;
@@ -1105,7 +1118,8 @@ class quizaccess_sebserver_external extends external_api{
                 $sebserverrecord = $DB->get_record('quizaccess_sebserver', ['sebserverquizid' => $quizid], '*');
                 if (!$sebserverrecord) {
                     throw new moodle_exception('SEB Server is not enabled for quiz ID ' . $quizid);
-                } else { // Insert.
+                } else {
+                    // Insert.
                     if ($sebserverrecord->sebserverenabled == 0) {
                         throw new moodle_exception('SEB Server is disabled for quiz ID ' . $quizid);
                     }

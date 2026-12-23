@@ -18,7 +18,7 @@
  * Serves an encrypted/unencrypted string as a file for download.
  *
  * @package   quizaccess_sebserver
- * @author    ETH Zurich (moodle@id.ethz.ch)
+ * @author    Nexterday
  * @copyright 2025 ETH Zurich
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -18,7 +18,7 @@
  * Backup code for the quizaccess_sebserver plugin.
  *
  * @package   quizaccess_sebserver
- * @author    ETH Zurich (moodle@id.ethz.ch)
+ * @author    Nexterday
  * @copyright 2024 ETH Zurich
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

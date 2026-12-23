@@ -18,7 +18,7 @@
  * Implementaton of the quizaccess_sebserver plugin.
  *
  * @package   quizaccess_sebserver
- * @author    ETH Zurich (moodle@id.ethz.ch)
+ * @author    Nexterday
  * @copyright 2024 ETH Zurich
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -189,10 +189,12 @@ class quizaccess_sebserver extends access_rule_base {
         $canusesebserver = has_capability('quizaccess/sebserver:canusesebserver', $context);
         $candeletesebserver = has_capability('quizaccess/sebserver:candeletesebserver', $context);
 
-        if (!$ineditmode && $canusesebserver && $connection) { // Create Mode.
+        if (!$ineditmode && $canusesebserver && $connection) {
+            // Create Mode.
             $enableselectchange = [];
         }
-        if ($ineditmode && $candeletesebserver && $connection) { // Edit Mode.
+        if ($ineditmode && $candeletesebserver && $connection) {
+            // Edit Mode.
             $enableselectchange = [];
         }
 
@@ -805,7 +807,6 @@ class quizaccess_sebserver extends access_rule_base {
         curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
         if ($binary == 1) {
-            curl_setopt($ch, CURLOPT_BINARYTRANSFER, 1);
             curl_setopt($ch, CURLOPT_HEADER, 1);
         }
         switch ($method) {
