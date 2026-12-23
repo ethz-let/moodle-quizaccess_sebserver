@@ -3,7 +3,7 @@
 Releases before 2.2.0 are listed under
 [GitHub releases](https://github.com/ethz-let/moodle-quizaccess_sebserver/releases).
 
-## Unreleased
+## 2.2.1 (2026-12-23)
 
 ### Changed
 
