@@ -18,17 +18,17 @@
  * Version information for the quizaccess_sebserver plugin.
  *
  * @package   quizaccess_sebserver
- * @author    ETH Zurich (moodle@id.ethz.ch)
+ * @author    Nexterday
  * @copyright 2024 ETH Zurich
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026230103;
+$plugin->version   = 2026230104;
 $plugin->requires  = 2023042400.00; // Requires Moodle 4.2.
-$plugin->supported = [402, 502];
+$plugin->supported = [402, 503];
 $plugin->cron      = 0;
 $plugin->component = 'quizaccess_sebserver';
 $plugin->maturity  = MATURITY_BETA;
-$plugin->release   = '2.1';
+$plugin->release   = '2.1.1';

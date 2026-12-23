@@ -33,7 +33,7 @@ define('AJAX_SCRIPT', true);
 define('NO_MOODLE_COOKIES', true);
 
 
-require_once( '../../../../config.php');
+require_once('../../../../config.php');
 require_once($CFG->libdir . '/filelib.php');
 require_once($CFG->dirroot . '/webservice/lib.php');
 
@@ -70,7 +70,7 @@ if (empty($enabledfiledownload)) {
 }
 
 $result = [];
-$filescontext = 
+$filescontext =
 // Get course-level backups (course or quiz).
 $sql = 'select id, contextid, component, filearea, filename, timecreated, timemodified, filesize
         from {files} where
@@ -79,19 +79,18 @@ $sql = 'select id, contextid, component, filearea, filename, timecreated, timemo
         $params = ['filename' => '.', 'component' => 'backup',
                    'mimetype' => 'application/vnd.moodle.backup',
                    'contextid' => $context->id];
-$backups = $DB->get_records_sql($sql, $params);
-foreach($backups as $backup){
-   $location = '/' . $backup->component . '/' . $backup->filearea. '/';
-   $basedownload = $CFG->wwwroot . '/mod/quiz/accessrule/sebserver/downloadbackup.php';
-   $relativelink = '/' . $backup->contextid . $location . $backup->filename;
-   $downloadlink = $basedownload . 
+        $backups = $DB->get_records_sql($sql, $params);
+        foreach ($backups as $backup) {
+            $location = '/' . $backup->component . '/' . $backup->filearea . '/';
+            $basedownload = $CFG->wwwroot . '/mod/quiz/accessrule/sebserver/downloadbackup.php';
+            $relativelink = '/' . $backup->contextid . $location . $backup->filename;
+            $downloadlink = $basedownload .
                    '?token=' . $token . '&relativelink=' . $relativelink;
-   $backupdata = ['name' => $backup->filename, 'timecreated' => userdate($backup->timecreated),
+            $backupdata = ['name' => $backup->filename, 'timecreated' => userdate($backup->timecreated),
                   'timemodified' => userdate($backup->timemodified), 'filesize' => display_size($backup->filesize),
                   'directdownload' => $downloadlink, 'basedownload' => $basedownload, 'relativelink' => $relativelink];
 
-   $result[$backup->id] = $backupdata;
-   unset($backupdata);
-
-}
-echo json_encode($result);
+            $result[$backup->id] = $backupdata;
+            unset($backupdata);
+        }
+        echo json_encode($result);
