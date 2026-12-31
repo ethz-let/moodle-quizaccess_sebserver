@@ -5,4 +5,5 @@
 /.gitattributes export-ignore
 /.github export-ignore
 /.gitignore export-ignore
+/docs/images export-ignore
 /docs/screenshots export-ignore
