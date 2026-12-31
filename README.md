@@ -98,6 +98,10 @@ connection** on the setup page also checks whether Moodle can reach SEB Server a
 
 ## 5 Use in a quiz
 
+### The teacher prepares the exam
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-teacher-dark.svg"><img src="docs/images/scene-teacher-light.svg" width="100%" alt="Three steps for the teacher. In the quiz settings, choose a template and a quit password and save. Open the quiz page once, and Moodle creates the exam in SEB Server. The configuration comes back and the start button is there."></picture>
+
 1. In the quiz settings, open **SEB Server** and set **Enable SEB Server** to **Yes**.
 2. Select an exam template, enter the quit password and save.
 3. Open the quiz page once. Moodle now creates the exam in SEB Server and requests the configuration.
@@ -105,8 +109,18 @@ connection** on the setup page also checks whether Moodle can reach SEB Server a
 
 ![Quiz settings with the SEB Server section: exam template, quit button, quit password](docs/screenshots/quiz-settings.png)
 
+### The student starts the exam
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-student-dark.svg"><img src="docs/images/scene-student-light.svg" width="100%" alt="Three steps for the student. The student presses the start button on the quiz page. Safe Exam Browser opens and the student is logged in. The student writes the quiz, and SEB Server sees that the computer is connected."></picture>
+
 Students see the buttons that start Safe Exam Browser or download the configuration. A downloaded configuration file can be opened
 manually. [Pictures of all pages](docs/reference.md#pages-of-the-plugin) are in the reference.
+
+### The supervisor opens the monitoring
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-supervisor-dark.svg"><img src="docs/images/scene-supervisor-light.svg" width="100%" alt="Three steps for the supervisor. Open the monitoring from the quiz page. SEB Server opens without a second login. The supervisor sees the students of this exam."></picture>
+
+### Changes after saving
 
 To change the template or the quit password later, disable SEB Server for the quiz, save, and enable it again.
 
@@ -170,7 +184,9 @@ In alphabetical order: Andreas Hefti, ETH Zurich, Kristina Isacson, Luca Bösch,
 
 ## License
 
-Copyright ETH Zurich. This program is free software under the [GNU General Public License](LICENSE), version 3 or later.
+Copyright ETH Zurich. Author: [Nexterday](https://github.com/nexterday).
+
+This program is free software under the [GNU General Public License](LICENSE), version 3 or later.
 It is distributed without any warranty.
 
 | Checks on `main` | Latest release |

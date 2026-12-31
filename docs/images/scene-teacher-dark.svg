@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps for the teacher. In the quiz settings, choose a template and a quit password and save. Open the quiz page once, and Moodle creates the exam in SEB Server. The configuration comes back and the start button is there.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="170" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">1 save the quiz</text>
+<text x="144.0" y="62" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">quiz settings</text>
+<rect x="44" y="72" width="200" height="80" rx="5" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<path d="M144.0 152v10M122.0 163h44" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="144.0" y="108" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">SEB Server: yes</text>
+<text x="144.0" y="128" font-size="14" font-weight="700" fill="#9198a1" text-anchor="middle" xml:space="preserve">template, password</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Choose a template and a</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">quit password. Save.</text>
+<path d="M303 147l-12-9v18z" fill="#9198a1"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="322" y="4" width="170" height="24" fill="#0d1117"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">2 open its page</text>
+<text x="382.0" y="62" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">quiz page</text>
+<rect x="326" y="72" width="112" height="80" rx="5" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<path d="M382.0 152v10M360.0 163h44" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="382.0" y="108" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">creating</text>
+<text x="382.0" y="128" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">the exam</text>
+<path d="M446 112H482" fill="none" stroke="#5eead4" stroke-width="3"/>
+<path d="M492 112l-13-8v16z" fill="#5eead4"/>
+<rect x="502" y="76" width="72" height="21" rx="3" fill="none" stroke="#6e7681" stroke-width="2.4"/><circle cx="514" cy="86.5" r="3" fill="#6e7681"/>
+<rect x="502" y="101" width="72" height="21" rx="3" fill="none" stroke="#6e7681" stroke-width="2.4"/><circle cx="514" cy="111.5" r="3" fill="#6e7681"/>
+<rect x="502" y="126" width="72" height="21" rx="3" fill="none" stroke="#6e7681" stroke-width="2.4"/><circle cx="514" cy="136.5" r="3" fill="#6e7681"/>
+<text x="538" y="171" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">SEB Server</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Moodle creates the exam</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">in SEB Server.</text>
+<path d="M609 147l-12-9v18z" fill="#9198a1"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="628" y="4" width="170" height="24" fill="#0d1117"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">3 exam is ready</text>
+<text x="688.0" y="62" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">quiz page</text>
+<rect x="632" y="72" width="112" height="80" rx="5" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<path d="M688.0 152v10M666.0 163h44" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="688.0" y="108" font-size="14" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">start button</text>
+<text x="688.0" y="128" font-size="14" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">is there</text>
+<path d="M762 112H798" fill="none" stroke="#5eead4" stroke-width="3"/>
+<path d="M752 112l13-8v16z" fill="#5eead4"/>
+<rect x="808" y="76" width="72" height="21" rx="3" fill="none" stroke="#5eead4" stroke-width="2.4"/><circle cx="820" cy="86.5" r="3" fill="#5eead4"/>
+<rect x="808" y="101" width="72" height="21" rx="3" fill="none" stroke="#5eead4" stroke-width="2.4"/><circle cx="820" cy="111.5" r="3" fill="#5eead4"/>
+<rect x="808" y="126" width="72" height="21" rx="3" fill="none" stroke="#5eead4" stroke-width="2.4"/><circle cx="820" cy="136.5" r="3" fill="#5eead4"/>
+<text x="844" y="171" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">SEB Server</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The configuration for</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">this exam comes back.</text>
+</g>
+</svg>
