@@ -27,7 +27,7 @@ defined('MOODLE_INTERNAL') || die;
 
 global $ADMIN;
 
-if ($hassiteconfig) {
+if ($hassiteconfig && $ADMIN->fulltree) {
     $setuplink = html_writer::link(
         new moodle_url('/mod/quiz/accessrule/sebserver/setup.php'),
         get_string('setup:link', 'quizaccess_sebserver'),
@@ -37,6 +37,14 @@ if ($hassiteconfig) {
         $setuptext = html_writer::div(get_string('setup:linkdesc', 'quizaccess_sebserver'), 'mb-2') . $setuplink;
     } else {
         $setuptext = html_writer::div(get_string('setup:required', 'quizaccess_sebserver'), 'alert alert-warning') . $setuplink;
+    }
+    if (get_config('quizaccess_sebserver', 'pendingconnection')) {
+        $notice = get_string('approval:notice', 'quizaccess_sebserver');
+        $setuptext = html_writer::div($notice, 'alert alert-danger') . $setuptext;
+    }
+    if (get_config('quizaccess_sebserver', 'legacybackup')) {
+        $notice = get_string('setup:legacy', 'quizaccess_sebserver');
+        $setuptext = html_writer::div($notice, 'alert alert-warning') . $setuptext;
     }
     $settings->add(
         new admin_setting_heading(
@@ -108,4 +116,13 @@ if ($hassiteconfig) {
     $default = '';
     $setting = new admin_setting_configtextarea("quizaccess_sebserver/sebversions", $text, $help, $default, PARAM_RAW, '50', '10');
     $settings->add($setting);
+    $settings->add(
+        new admin_setting_configmultiselect(
+            'quizaccess_sebserver/backupcategories',
+            get_string('setting:backupcategories', 'quizaccess_sebserver'),
+            get_string('setting:backupcategories_desc', 'quizaccess_sebserver'),
+            [],
+            core_course_category::make_categories_list()
+        )
+    );
 }

@@ -28,6 +28,9 @@ use mod_quiz\quiz_attempt;
 use mod_quiz\quiz_settings;
 use quizaccess_seb\seb_access_manager;
 use mod_quiz\access_manager;
+use quizaccess_sebserver\local\client;
+use quizaccess_sebserver\local\connection;
+use quizaccess_sebserver\local\problem;
 
 /**
  * A rule requiring SEB Server connection.
@@ -96,14 +99,15 @@ class quizaccess_sebserver extends access_rule_base {
             $nextquizconfiglink->set_scheme('sebs');
             $quitbutton = html_writer::link(
                 $nextquizconfiglink->out(),
-                get_string('proceednextquiz', 'quizaccess_sebserver') . ': ' . $nextquizcm->name,
+                get_string('proceednextquiz', 'quizaccess_sebserver') . ': ' . $nextquizcm->get_formatted_name(),
                 ['id' => 'seb-nextquiz-button', 'class' => 'btn btn-primary']
             );
         } else {
             // Only display if the link has been configured and attempts are greater than 0.
             if (
-                !empty($this->quiz->sebservershowquitbtn) && $this->quiz->sebservershowquitbtn &&
-                !empty($this->quiz->sebserverquitlink)
+                !empty($this->quiz->sebservershowquitbtn) &&
+                $this->quiz->sebservershowquitbtn &&
+                self::is_quit_link($this->quiz->sebserverquitlink)
             ) {
                 $quitbutton = html_writer::link(
                     $this->quiz->sebserverquitlink,
@@ -166,7 +170,7 @@ class quizaccess_sebserver extends access_rule_base {
                 $templates += [0 => get_string('notemplate', 'quizaccess_sebserver')];
             }
             foreach ($connection[3] as $templatedetails) {
-                  $templates += [$templatedetails->{'template_id'} => $templatedetails->{'template_name'}];
+                  $templates += [(int) $templatedetails->{'template_id'} => s($templatedetails->{'template_name'})];
             }
             // What if Template was imported direct via sebserver?.
             if ($ineditmode && $sebserver) {
@@ -289,7 +293,7 @@ class quizaccess_sebserver extends access_rule_base {
             $sebversionsinfo = $defaultempty;
         } else {
             $sebversionsinfo = '<ul>';
-            $sebversionsinfo .= '<li>' . str_replace("\n", '</li><li>', $versionrestrictions) . '</li>';
+            $sebversionsinfo .= '<li>' . str_replace("\n", '</li><li>', s($versionrestrictions)) . '</li>';
             $sebversionsinfo .= '</ul>';
         }
 
@@ -317,16 +321,6 @@ class quizaccess_sebserver extends access_rule_base {
                 $mform->addHelpButton('resetseb', 'resetseb', 'quizaccess_sebserver');
             }
         }
-    }
-
-    /**
-     * Check if the current user can configure SEB Server.
-     *
-     * @param \context $context Context to check access in.
-     * @return bool
-     */
-    public static function can_configure_sebserver(\context $context): bool {
-        return has_capability('quizaccess/sebserver:managesebserver', $context);
     }
 
     /**
@@ -377,7 +371,7 @@ class quizaccess_sebserver extends access_rule_base {
                 $nextquizurl = new moodle_url('/mod/quiz/view.php?', $nextquizparams);
                 $nextquizinfo = html_writer::link(
                     $nextquizurl->out(),
-                    $nextquizcm->name . ' (' . $nextquizcourse->fullname . ')',
+                    $nextquizcm->get_formatted_name() . ' (' . format_string($nextquizcourse->fullname) . ')',
                     ['target' => '_blank']
                 );
                 $return .= html_writer::start_div(
@@ -393,7 +387,7 @@ class quizaccess_sebserver extends access_rule_base {
         if ($validsession) {
             $return .= html_writer::div($this->get_quit_button()) . ' ';
 
-            if (!$this->quiz->sebserverquitlink) {
+            if (!self::is_quit_link($this->quiz->sebserverquitlink)) {
                 $this->quiz->sebserverquitlink = '';
             }
             if (!$validversion || !$SESSION->quizaccess_sebserver_sebversion[$cmid]) {
@@ -406,13 +400,6 @@ class quizaccess_sebserver extends access_rule_base {
                     [$this->quiz->cmid, $this->quiz->sebserverquitlink]
                 );
 
-                $quitbutton = html_writer::link(
-                    $this->quiz->sebserverquitlink,
-                    get_string('exitsebbutton', 'quizaccess_seb'),
-                    ['id' => 'seb-quit-button', 'class' => 'btn btn-primary']
-                );
-
-                unset($SESSION->quizaccess_seb_access[$cmid]);
                 return $return;
             }
         }
@@ -583,7 +570,6 @@ class quizaccess_sebserver extends access_rule_base {
         $sebservertemplateid = $data['sebservertemplateid'];
         $sebserverquitsecret = $data['sebserverquitsecret'];
         $cmid = $data['coursemodule'];
-        $draftitemid = $data['filemanager_sebconfigfile'];
         // Check if admin wants to drop sebserver link.
         if (isset($data['resetseb']) && is_siteadmin() && $quizid) {
             return $errors;
@@ -591,6 +577,13 @@ class quizaccess_sebserver extends access_rule_base {
         // Quiz creation mode with SebServer not being enabled.
         // Ignore the validations.
         if (!$quizid && !$sebserverenabled) {
+            return $errors;
+        }
+        // The form only locks the field, so the right is checked here too.
+        $stored = $quizid ? $DB->get_field('quizaccess_sebserver', 'sebserverenabled', ['sebserverquizid' => $quizid]) : 0;
+        $capability = 'quizaccess/sebserver:' . ($quizid ? 'candeletesebserver' : 'canusesebserver');
+        if ((bool) $stored !== (bool) $sebserverenabled && !has_capability($capability, context_course::instance($courseid))) {
+            $errors['sebserverenabled'] = get_string('nopermissions', 'error', get_capability_string($capability));
             return $errors;
         }
         $conndetails = self::sebserverconnectiondetails();
@@ -633,21 +626,7 @@ class quizaccess_sebserver extends access_rule_base {
             $sebserverresponse = self::call_sebsever($url, $token, $params, $method);
             // SebServer deletion issue?.
             if ($sebserverresponse[2] !== 200) {
-                $responsebody = $sebserverresponse[0];
-                if (!empty($responsebody)) {
-                    $error = $sebserverresponse[1];
-                    $error .= ' ERROR ' . $sebserverresponse[2] .
-                                            ': (' . $responsebody[0]->{'systemMessage'} . ') ' .
-                                            $responsebody[0]->{'details'} .
-                                            ' [' . $function . '/' . $method . ']';
-                    if (isset($responsebody->error)) {
-                        $error .= $responsebody->error;
-                    }
-                } else {
-                    $error = ' ERROR ' . $sebserverresponse[2] . ' ' . $sebserverresponse[1] .
-                            ' [' . $function . '/' . $method . ']';
-                }
-                $errors['sebserverenabled'] = $error;
+                $errors['sebserverenabled'] = s(self::response_error($sebserverresponse, $function, $method));
                 return $errors;
             }
             // Server empty? is it really needed validation?.
@@ -719,15 +698,10 @@ class quizaccess_sebserver extends access_rule_base {
      */
     public static function delete_settings($quiz) {
         global $DB;
-        $conndetails = self::sebserverconnectiondetails();
-        $function = '/exam';
-        $params = ['id' => $conndetails[2],
-                        'course_id' => $quiz->course,
-                        'quiz_id' => $quiz->id,
-                  ];
-        $method = 'delete';
-        $url = $conndetails[0] . $function;
-        @self::call_sebsever($url, $conndetails[1], $params, $method);
+        if ($conndetails = self::sebserverconnectiondetails()) {
+            $params = ['id' => $conndetails[2], 'course_id' => $quiz->course, 'quiz_id' => $quiz->id];
+            self::call_sebsever($conndetails[0] . '/exam', $conndetails[1], $params, 'delete');
+        }
         $DB->delete_records('quizaccess_sebserver', ['sebserverquizid' => $quiz->id]);
     }
 
@@ -779,12 +753,13 @@ class quizaccess_sebserver extends access_rule_base {
         }
     }
     /**
-     * Whether the TLS certificate of SEB Server is checked. Only an explicit "no" turns this off.
+     * Whether a quit link that SEB Server sent may be used. Other protocols could run a script in the quiz page.
      *
+     * @param string|null $link The link.
      * @return bool
      */
-    private static function verify_tls(): bool {
-        return get_config('quizaccess_sebserver', 'verifytls') !== '0';
+    public static function is_quit_link(?string $link): bool {
+        return (bool) preg_match('~^(https?|sebs?)://[^\s]+$~i', (string) $link);
     }
     /**
      * Calls Rest API of SebServer.
@@ -793,75 +768,33 @@ class quizaccess_sebserver extends access_rule_base {
      * @param string $token token.
      * @param array $data data of the api call.
      * @param string $method POST or GET or DELETE etc.
-     * @param int $binary if the call is expecting a binary file.
      * @return array $response, $errormsg, $httpcode, $result array.
      */
-    public static function call_sebsever($url, $token, $data, $method = 'post', $binary = 0): array {
-
-        $ch = curl_init();
-        $data = http_build_query($data, '&amps;', '&');
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, self::verify_tls());
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, self::verify_tls() ? 2 : 0);
-        curl_setopt($ch, CURLOPT_AUTOREFERER, true);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-        $authorization = "Authorization: Bearer " . trim($token);
-        $header = [
-                  'application/x-www-form-urlencoded',
-                  $authorization,
-                  'Content-Length: ' . strlen($data),
-        ];
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        if ($binary == 1) {
-            curl_setopt($ch, CURLOPT_HEADER, 1);
-        }
-        switch ($method) {
-            case 'get':
-                curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-                curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'GET');
-                break;
-            case 'post':
-                curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-                curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-                break;
-            case 'put':
-                curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-                curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PUT');
-                break;
-            case 'delete':
-                curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
-                curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-                break;
-        }
-        $result = curl_exec($ch);
-        $response = json_decode($result);
-
-        if ($binary == 1) {
-            $headers = [];
-            $filearray = explode("\n\r", $result, 2);
-            $headerarray = explode("\n", $filearray[0]);
-            foreach ($headerarray as $headervalue) {
-                $headerpieces = explode(':', $headervalue);
-                if (count($headerpieces) == 2) {
-                      $headers[$headerpieces[0]] = trim($headerpieces[1]);
-                }
-            }
-            header('Content-type: ' . $headers['Content-Type']);
-            header('Content-Disposition: ' . $headers['Content-Disposition']);
-        }
-
-        $info = curl_getinfo($ch);
-        $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $headersize = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-
-        $errormsg = '';
-        if (curl_errno($ch)) {
-            $errormsg = curl_error($ch);
-        }
-        curl_close($ch);
-        return [$response, $errormsg, $httpcode, $result];
+    public static function call_sebsever($url, $token, $data, $method = 'post'): array {
+        [$result, $error, $code] = client::request($method, $url, $token, $data);
+        return [json_decode((string) $result), $error, $code, $result];
+    }
+    /**
+     * Describes an error of SEB Server. The text comes from SEB Server and has to be escaped for output.
+     *
+     * @param array $response the result of call_sebsever().
+     * @param string $function the end point.
+     * @param string $method the HTTP method.
+     * @return string
+     */
+    public static function response_error(array $response, string $function, string $method): string {
+        $call = strtoupper($method) . ' ' . $function;
+        return problem::explain($call, (int) $response[2], (string) $response[1], (string) $response[3]);
+    }
+    /**
+     * An error page about SEB Server. People who only take the quiz are told whom to ask.
+     *
+     * @param string $text The explanation.
+     * @return moodle_exception
+     */
+    private function problem_exception(string $text): moodle_exception {
+        $text = $this->quizobj->is_preview_user() ? $text : get_string('problem:student', 'quizaccess_sebserver');
+        return new moodle_exception('problem:page', 'quizaccess_sebserver', '', $text);
     }
     /**
      * Request helper for SebServer Config.
@@ -884,26 +817,10 @@ class quizaccess_sebserver extends access_rule_base {
                         'course_id' => $courseid,
                         'quiz_id' => $quizid,
                   ];
-        $method = 'POST';
-        $endpoint = $conndetails[0];
-        $url = $endpoint . $function . '?' . http_build_query($params, '&amps;', '&');
-        $binaryfileopts = [
-                            'http' => [
-                                      'method' => $method,
-                                      'header' => "Content-Type: application/x-www-form-urlencoded\r\n" .
-                                                  "Content-Encoding: compress, deflate, gzip\r\n" .
-                                                  "Authorization: Bearer " . $conndetails[1] . "\r\n",
-                                      'timeout' => 60,
-                                      ],
-                            'ssl' => [
-                                     'verify_peer' => self::verify_tls(),
-                                     'verify_peer_name' => self::verify_tls(),
-                            ],
-                           ];
-        $curlcontext  = stream_context_create($binaryfileopts);
-        $file = @file_get_contents($url, false, $curlcontext);
+        $url = $conndetails[0] . $function . '?' . http_build_query($params, '', '&');
+        [$file, $message, $code] = client::request('post', $url, $conndetails[1], [], 60);
 
-        if ($file !== false) {
+        if ($code >= 200 && $code < 300 && (string) $file !== '') {
             $realfilename = 'SEBServerSettings.seb';
             // Generate component file.
             $filerecord = new stdClass();
@@ -921,7 +838,7 @@ class quizaccess_sebserver extends access_rule_base {
 
             $fs->create_file_from_string($filerecord, $file);
         } else {
-            $error = 'Error: ' . $function . ': ' . json_encode(error_get_last());
+            $error = problem::explain('POST ' . $function, $code, $message, (string) $file);
         }
         return $error;
     }
@@ -932,12 +849,9 @@ class quizaccess_sebserver extends access_rule_base {
      * @return array $endpoint, $token, $connid, $templates.
      */
     public static function sebserverconnectiondetails($returntemplates = 0) {
-        global $DB;
-        // Get SebConfig file from SebServer.
-        if (!$connection = $DB->get_record('config_plugins', ['plugin' => 'quizaccess_sebserver', 'name' => 'connection'])) {
+        if (!$conndetails = connection::current()) {
             return [];
         }
-        $conndetails = json_decode($connection->value);
         $endpoint = $conndetails->{'url'};
         $token = $conndetails->{'access_token'};
         $connid = $conndetails->{'id'};
@@ -1028,23 +942,10 @@ class quizaccess_sebserver extends access_rule_base {
         $sebserverresponse = self::call_sebsever($url, $token, $params, $method);
         // SebServer validation issue?.
         if ($sebserverresponse[2] !== 200) {
-            $responsebody = $sebserverresponse[0];
-            if (!empty($responsebody)) {
-                $error = $sebserverresponse[1];
-                $error .= ' ERROR ' . $sebserverresponse[2] .
-                                        ': (' . $responsebody[0]->{'systemMessage'} . ') ' .
-                                        $responsebody[0]->{'details'} .
-                                        ' [' . $function . '/' . $method . ']';
-                if (isset($responsebody->error)) {
-                    $error .= $responsebody->error;
-                }
-            } else {
-                $error = ' ERROR ' . $sebserverresponse[2] . ' ' . $sebserverresponse[1] .
-                         ' [' . $function . '/' . $method . ']';
-            }
+            $error = self::response_error($sebserverresponse, $function, $method);
             // Delete SebServer record.
             $DB->delete_records('quizaccess_sebserver', ['sebserverquizid' => $quiz->id]);
-            throw new moodle_exception($error, 'quizaccess_sebserver');
+            throw $this->problem_exception($error);
         }
         // Server empty? is it really needed validation?.
         if (!isset($sebserverresponse)) {
@@ -1053,14 +954,14 @@ class quizaccess_sebserver extends access_rule_base {
                                           '(' . $function . '/' . $method . ')';
             // Delete SebServer record.
             $DB->delete_records('quizaccess_sebserver', ['sebserverquizid' => $quiz->id]);
-            throw new moodle_exception($error, 'quizaccess_sebserver');
+            throw $this->problem_exception($error);
         }
         // Request Seb Server config file.
         $sebconfigresult = self::request_sebserverconfig($COURSE->id, $quiz->id, $cmid, $context->id);
         if (isset($sebconfigresult) && trim($sebconfigresult) !== '') {
             // Delete SebServer record.
             $DB->delete_records('quizaccess_sebserver', ['sebserverquizid' => $quiz->id]);
-            throw new moodle_exception($sebconfigresult, 'quizaccess_sebserver');
+            throw $this->problem_exception($sebconfigresult);
         }
         $settings = $DB->get_record('quizaccess_sebserver', ['sebserverquizid' => $quiz->id]);
         return $settings;

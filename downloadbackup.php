@@ -15,13 +15,15 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * A script to serve files from web service client
+ * Sends a backup to the exam portal.
  *
  * @package    quizaccess_sebserver
  * @author     Nexterday
  * @copyright  2024 ETH Zurich (moodle@id.ethz.ch)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+use quizaccess_sebserver\local\backups;
 
 /**
  * AJAX_SCRIPT - exception will be converted into JSON
@@ -36,30 +38,19 @@ define('NO_MOODLE_COOKIES', true);
 
 require_once('../../../../config.php');
 require_once($CFG->libdir . '/filelib.php');
-require_once($CFG->dirroot . '/webservice/lib.php');
 
 // Allow CORS requests.
 header('Access-Control-Allow-Origin: *');
 
-// Authenticate the user.
-$token = required_param('token', PARAM_ALPHANUM);
-$relativelink = required_param('relativelink', PARAM_PATH);
-$relativelink = clean_param($relativelink, PARAM_PATH);
-
-// Use preview in order to display the preview of the file (e.g. "thumb" for a thumbnail).
-$preview = optional_param('preview', null, PARAM_ALPHANUM);
-// Offline means download the file from the repository and serve it, even if it was an external link.
-// The repository may have to export the file to an offline format.
-$offline = optional_param('offline', 0, PARAM_BOOL);
-
-$webservicelib = new webservice();
-$authenticationinfo = $webservicelib->authenticate_user($token);
-
-// Check the service allows file download.
-$enabledfiledownload = (int) ($authenticationinfo['service']->downloadfiles);
-if (empty($enabledfiledownload)) {
-    throw new webservice_access_exception('Web service file downloading must be enabled in external service settings');
+$key = optional_param('key', '', PARAM_ALPHANUM);
+if ($key !== '') {
+    // A link from the list of backups. It works for one file and a short time, and does not contain the token.
+    $file = backups::file_from_link(required_param('file', PARAM_INT), $key);
+} else {
+    // Authenticate the user.
+    $token = required_param('token', PARAM_ALPHANUM);
+    $relativelink = required_param('relativelink', PARAM_PATH);
+    $service = backups::authenticate($token);
+    $file = backups::file_from_path($relativelink, $service, $USER->id);
 }
-
-// Finally we can serve the file :).
-file_pluginfile($relativelink, 1);
+backups::send($file);

@@ -34,18 +34,15 @@ require_once($CFG->dirroot  . '/mod/quiz/accessrule/sebserver/lib.php');
  */
 function xmldb_quizaccess_sebserver_uninstall() {
     global $DB;
-    $dbman = $DB->get_manager();
-    $oldrecord = $DB->get_record('external_services', ['shortname' => 'SEB-Server-Webservice']);
-    if ($oldrecord) {
-        $params = ['id' => $oldrecord->id];
-        $DB->delete_records('external_services', $params);
-
-        $eparams = ['externalserviceid' => $oldrecord->id];
-        $DB->delete_records('external_services_functions', $eparams);
-
-        $uparams = ['externalserviceid' => $oldrecord->id];
-        $DB->delete_records('external_services_users', $uparams);
+    foreach (['SEB-Server-Webservice', 'SEB-Server-Backup-Webservice'] as $shortname) {
+        if ($service = $DB->get_record('external_services', ['shortname' => $shortname])) {
+            $DB->delete_records('external_tokens', ['externalserviceid' => $service->id]);
+            $DB->delete_records('external_services_users', ['externalserviceid' => $service->id]);
+            $DB->delete_records('external_services_functions', ['externalserviceid' => $service->id]);
+            $DB->delete_records('external_services', ['id' => $service->id]);
+        }
     }
+    $DB->delete_records_select('user_private_key', 'script IN (?, ?)', ['quizaccess_sebserver', 'quizaccess_sebserver_backup']);
     // Delete possible SEB Server connection data.
     unset_all_config_for_plugin('quizaccess_sebserver');
 

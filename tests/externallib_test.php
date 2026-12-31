@@ -226,4 +226,128 @@ final class externallib_test extends \advanced_testcase {
             'system without a rule' => ['win.3.7.0.min', 'SEB_iOS_3.4.0_1_x', false],
         ];
     }
+
+    /**
+     * Exam data cannot be deleted while somebody works on the quiz, and quit links cannot run scripts.
+     */
+    public function test_set_exam_data_limits(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $quiz = $generator->create_module('quiz', ['course' => $course->id]);
+        $student = $generator->create_and_enrol($course, 'student');
+        $DB->insert_record('quizaccess_sebserver', (object) ['sebserverquizid' => $quiz->id, 'sebserverenabled' => 1,
+            'sebserverrestricted' => 1]);
+
+        foreach (['javascript:alert(1)', 'data:text/html,x'] as $link) {
+            $data = ['quizid' => $quiz->id, 'addordelete' => 1, 'quitlink' => $link];
+            $response = $this->call('set_exam_data', ['data' => $data]);
+            $this->assertFalse($response['error'], json_encode($response));
+            $this->assertSame('quitlinkignored', $response['data']['warnings'][0]['warningcode']);
+            $record = $DB->get_record('quizaccess_sebserver', ['sebserverquizid' => $quiz->id]);
+            $this->assertSame('', (string) $record->sebserverquitlink);
+        }
+        foreach (['http://quit_seb', 'https://seb.example.com/quit?a=1&b=2', 'sebs://quit'] as $link) {
+            $this->assertTrue(\quizaccess_sebserver::is_quit_link($link), $link);
+        }
+
+        $attempt = $DB->insert_record('quiz_attempts', (object) ['quiz' => $quiz->id, 'userid' => $student->id, 'attempt' => 1,
+            'uniqueid' => 1, 'layout' => '', 'state' => 'inprogress', 'timestart' => time(), 'timefinish' => 0,
+            'timemodified' => time()]);
+        $delete = ['data' => ['quizid' => $quiz->id, 'addordelete' => 0]];
+        $response = $this->call('set_exam_data', $delete);
+        $this->assertSame('attemptsrunning', $response['exception']->errorcode);
+        $this->assertTrue($DB->record_exists('quizaccess_sebserver', ['sebserverquizid' => $quiz->id]));
+
+        // An attempt that was left open long ago does not keep SEB Server from releasing the quiz.
+        $DB->set_field('quiz_attempts', 'timemodified', time() - DAYSECS, ['id' => $attempt]);
+        $sink = $this->redirectEvents();
+        $response = $this->call('set_exam_data', $delete);
+        $this->assertFalse($response['error'], json_encode($response));
+        $this->assertTrue($response['data']['success']);
+        $this->assertFalse($DB->record_exists('quizaccess_sebserver', ['sebserverquizid' => $quiz->id]));
+        $actions = array_map(fn($event) => $event->other['action'] ?? '', $sink->get_events());
+        $this->assertContains('examdeleted', $actions);
+    }
+
+    /**
+     * SEB Server updates its connection, but another id is refused without naming the registered one.
+     */
+    public function test_connection(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $json = fn(string $id, string $url) => ['connection' => json_encode(['id' => $id, 'url' => $url, 'access_token' => 'a'])];
+        $this->assertTrue($this->call('connection', $json('first-id', 'https://seb.example.com'))['data']['success']);
+        $response = $this->call('connection', $json('other', 'https://seb.example.com'));
+        $this->assertFalse($response['data']['success']);
+        $this->assertSame('connectiondoesntmatch', $response['data']['warnings'][0]['warningcode']);
+        $this->assertStringNotContainsString('first-id', json_encode($response));
+
+        $response = $this->call('connection', $json('first-id', 'https://evil.example.com'));
+        $this->assertSame('connectionneedsapproval', $response['data']['warnings'][0]['warningcode']);
+        $this->assertSame('https://seb.example.com', local\connection::current()->url);
+
+        $this->assertFalse($this->call('connection_delete', ['id' => 'other'])['data']['success']);
+        $this->assertTrue($this->call('connection_delete', ['id' => 'first-id'])['data']['success']);
+        $this->assertNull(local\connection::current());
+    }
+
+    /**
+     * SEB Server can release its own quizzes, but not remove Safe Exam Browser that a teacher set up without it.
+     */
+    public function test_release_only_own_quizzes(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+        $settings = ['quizid' => $quiz->id, 'cmid' => $quiz->cmid, 'templateid' => 0, 'usermodified' => 2, 'timecreated' => 1,
+            'timemodified' => 1];
+        $release = ['quizid' => $quiz->id];
+
+        $DB->insert_record('quizaccess_seb_quizsettings', (object) ($settings + ['requiresafeexambrowser' => 1]));
+        $response = $this->call('set_restriction', $release);
+        $this->assertSame('errorsavingrestriction', $response['data']['warnings'][0]['warningcode']);
+        $this->assertTrue($DB->record_exists('quizaccess_seb_quizsettings', ['quizid' => $quiz->id]));
+
+        // The mode of SEB Server, after its exam data was deleted.
+        $DB->set_field('quizaccess_seb_quizsettings', 'requiresafeexambrowser', 4, ['quizid' => $quiz->id]);
+        $response = $this->call('set_restriction', $release);
+        $this->assertSame('restrictiondeleted', $response['data']['warnings'][0]['warningcode']);
+        $this->assertFalse($DB->record_exists('quizaccess_seb_quizsettings', ['quizid' => $quiz->id]));
+    }
+
+    /**
+     * Turning SEB Server on or off in the quiz form needs the right, other changes of the quiz do not.
+     */
+    public function test_form_needs_right(): void {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/mod/quiz/mod_form.php');
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+        $DB->insert_record('quizaccess_sebserver', (object) ['sebserverquizid' => $quiz->id, 'sebserverenabled' => 1,
+            'sebserverrestricted' => 1]);
+        local\connection::register(local\connection::parse('{"id":7,"url":"http://127.0.0.1:1","access_token":"a"}'));
+        $teacher = $this->getDataGenerator()->create_and_enrol($course, 'editingteacher');
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'editingteacher']);
+        $context = \context_course::instance($course->id);
+        foreach (['canusesebserver', 'candeletesebserver'] as $name) {
+            assign_capability('quizaccess/sebserver:' . $name, CAP_PROHIBIT, $roleid, $context->id, true);
+        }
+        $this->setUser($teacher);
+        $form = $this->createStub(\mod_quiz_mod_form::class);
+        $validate = function (int $quizid, int $enabled) use ($course, $quiz, $form): string {
+            $data = ['instance' => $quizid, 'course' => $course->id, 'coursemodule' => $quiz->cmid,
+                'sebserverenabled' => $enabled, 'sebservertemplateid' => 1, 'sebserverquitsecret' => 'x'];
+            return \quizaccess_sebserver::validate_settings_form_fields([], $data, [], $form)['sebserverenabled'] ?? '';
+        };
+        $this->assertStringContainsString('Can deactivate SEB Server', $validate($quiz->id, 0));
+        $this->assertStringContainsString('Can use SEB Server', $validate(0, 1));
+        $this->assertSame('', $validate($quiz->id, 1));
+        $this->assertSame('', $validate(0, 0));
+    }
 }

@@ -21,6 +21,10 @@ Vulnerabilities in [SEB Server](https://github.com/SafeExamBrowser/seb-server/se
 ## Recommendations for operation
 
 - Use HTTPS for Moodle and SEB Server, and keep the check of the TLS certificate turned on.
-- Use a separate service account for SEB Server, with only the [required capabilities](README.md#service-account).
+- Use a separate service account for SEB Server, and another one for an exam portal, each with only the
+  [required capabilities](README.md#service-account).
 - Restrict the token to the IP address of SEB Server if it is fixed.
 - Create a new token when a person with access to it leaves the team.
+- Look at **Rights of the account** on the setup page after each change of roles.
+- If you suspect that a token is known to others, [replace it](docs/OPERATIONS.md#replace-the-token) and check the events of
+  the plugin in the Moodle log.

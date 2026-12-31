@@ -74,31 +74,11 @@ $endpointurl = $conndetails[0] . $function;
 $sebserverresponse = quizaccess_sebserver::call_sebsever($endpointurl, $conndetails[1], $params, $method);
 
 if ($sebserverresponse[2] !== 200) {
-    $responsebody = $sebserverresponse[0];
-    if (!empty($responsebody)) {
-        $error = $sebserverresponse[1];
-        $error .= ' ERROR ' . $sebserverresponse[2] .
-                                ': (' . $responsebody[0]->{'systemMessage'} . ') ' .
-                                $responsebody[0]->{'details'} .
-                                ' [' . $function . '/' . $method . ']';
-        if (isset($responsebody->error)) {
-            $error .= $responsebody->error;
-        }
-    } else {
-        $error = ' ERROR ' . $sebserverresponse[2] . ' ' . $sebserverresponse[1] . ' [' . $function . '/' . $method . ']';
-    }
-    throw new moodle_exception($error);
-} else {
-    if (!isset($sebserverresponse[0]) || !$sebserverresponse[0]->login_link) {
-        $error = ' SebServer autologin ERROR: Empty link.';
-        throw new moodle_exception($error);
-    } else {
-        $loginlink = $sebserverresponse[0]->login_link;
-        if (!isset($loginlink) || empty($loginlink)) {
-            $error = ' ERROR: Login link to SebServer is not valid';
-            throw new moodle_exception($error);
-        } else {
-            redirect($loginlink);
-        }
-    }
+    $problem = quizaccess_sebserver::response_error($sebserverresponse, $function, $method);
+    throw new moodle_exception('problem:page', 'quizaccess_sebserver', $quizobj->view_url(), $problem);
 }
+$loginlink = $sebserverresponse[0]->login_link ?? '';
+if (!is_string($loginlink) || !\quizaccess_sebserver\local\connection::is_web_address($loginlink)) {
+    throw new moodle_exception(' SebServer autologin ERROR: Login link to SebServer is not valid');
+}
+redirect($loginlink);

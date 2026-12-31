@@ -25,7 +25,7 @@
 
 require_once(__DIR__ . '/../../../../config.php');
 
-$cmid = required_param('cmid', PARAM_RAW);
+$cmid = required_param('cmid', PARAM_INT);
 
 // Try and get the course module.
 $cm = get_coursemodule_from_id('quiz', $cmid, 0, false, MUST_EXIST);

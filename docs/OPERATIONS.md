@@ -39,6 +39,7 @@ quiz, and the configuration file for the students.
 | From | To | Purpose |
 |---|---|---|
 | SEB Server | Moodle, HTTPS | Web services (`/webservice/rest/server.php`) and files (`/mod/quiz/accessrule/sebserver/`) |
+| Exam portal, if used | Moodle, HTTPS | Web services and files, the same addresses |
 | Moodle | SEB Server, HTTPS | Create and delete exams, request the configuration, log in to the monitoring |
 | Teacher's browser | SEB Server, HTTPS | Monitoring |
 | Safe Exam Browser | Moodle and SEB Server, HTTPS | Exam, and connection to the monitoring |
@@ -57,9 +58,13 @@ The setup page and `cli/setup.php` do all of this. Use the manual way only if yo
 4. **Users > Accounts > Add a new user**: create an account with the authentication method **Manual
    accounts** and a random password. Accounts with **Web services authentication** work only if that method is enabled.
 5. **Users > Permissions > Assign system roles**: assign the role to the account.
-6. **Server > Web services > External services**: check that **SEB-Server Webservice** is enabled, and that **Can download
-   files** and **Can upload files** are on. If the service is limited to authorised users, add the account.
-7. **Server > Web services > Manage tokens**: create a token for the account and this service.
+6. **Server > Web services > External services**: check that **SEB-Server Webservice** is enabled, and that **Can upload
+   files** is on. If the service is limited to authorised users, add the account.
+7. **Server > Web services > Manage tokens**: create a token for the account and this service. Enter the IP address of SEB
+   Server if it is fixed.
+
+For an exam portal, repeat steps 3 to 7 with a second role and account and the service **SEB-Server Backup Webservice**. It
+needs **Can download files** instead. The setup page then shows under **Rights of the account** whether something is missing.
 
 ## Settings
 
@@ -68,6 +73,7 @@ The setup page and `cli/setup.php` do all of this. Use the manual way only if yo
 | Connection details | | Set by SEB Server. Only the last four characters of the token are shown |
 | Check the TLS certificate of SEB Server | On | Refuses a connection to a server whose certificate is not valid. Off on sites that were connected before release 2.2.0 |
 | List of permitted versions | Empty | Rules for the Safe Exam Browser versions, see the [README](../README.md#restrict-the-safe-exam-browser-versions) |
+| Course categories for backups | All | The exam portal can use only courses in these categories and their subcategories |
 
 ## Before an exam
 
@@ -84,6 +90,8 @@ The setup page and `cli/setup.php` do all of this. Use the manual way only if yo
 2. Open the setup page, or run `cli/setup.php`. It creates a new token.
 3. Enter the new token in the Assessment Tool Setup in SEB Server.
 
+For the exam portal, use `cli/setup.php --account=backup` and enter the token there.
+
 SEB Server cannot reach Moodle between the first and the last step. Do not replace the token during an exam.
 
 ## Backup, restore and uninstall
@@ -92,7 +100,7 @@ Quiz backups contain the SEB Server settings of the quiz. Check the exam in SEB 
 quiz.
 
 Deactivate the Assessment Tool Setup in SEB Server before you uninstall the plugin. Uninstalling removes the settings and
-the exam data of all quizzes in Moodle. The account and the role **SEB-Server Webservice** remain. Delete them manually.
+the exam data of all quizzes in Moodle. The accounts and roles of the setup remain. Delete them manually.
 
 ## Troubleshooting
 
@@ -109,7 +117,16 @@ the exam data of all quizzes in Moodle. The account and the role **SEB-Server We
 | Safe Exam Browser: the login key has expired | The start link is valid for 15 minutes. Reload the quiz page and start again |
 | Safe Exam Browser: the IP address does not match | The start link is valid only for the address that opened the quiz page. Check proxies and VPN connections |
 | Automatic login does not work for administrators | This is intended. Test with a student account |
+| Setup page: "SEB Server has a new address" | SEB Server registered another address. Approve it only if it has really moved. Otherwise reject it and [replace the token](#replace-the-token) |
+| `attemptsrunning` in the log of SEB Server | The exam data cannot be deleted while students are working on the quiz. Try again after the exam |
+| `backupnotinscope` in the exam portal | The course is not in one of the allowed [categories](#settings) |
 | `invalidconditions` in own scripts | See [UPGRADING.md](../UPGRADING.md) |
+
+If a request to SEB Server fails, Moodle shows the likely reason and what to do. Send the part after **Details for support** and the
+time of the error to the administrator of SEB Server. Messages that Moodle does not know are shown as unknown, with the original text.
+
+The Moodle log contains the events **Connection to SEB Server changed**, **Quiz changed by SEB Server** and **Backup used through the
+web service**.
 
 For more details, turn on the developer messages under **Site administration > Development > Debugging** on a test system,
 and check the web server log of Moodle and the log of SEB Server.

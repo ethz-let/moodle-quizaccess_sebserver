@@ -31,6 +31,9 @@ use core_external\external_single_structure;
 use core_external\external_value;
 use core_external\external_warnings;
 use core_external\util;
+use quizaccess_sebserver\event\quiz_changed;
+use quizaccess_sebserver\local\backups;
+use quizaccess_sebserver\local\connection;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -64,7 +67,7 @@ class quizaccess_sebserver_external extends external_api {
      * @throws \moodle_exception
      */
     public static function backup_course($id, $backuptype) {
-        global $USER, $DB, $CFG;
+        global $USER;
         // Parameter validation.
         $params = self::validate_parameters(
             self::backup_course_parameters(),
@@ -74,195 +77,19 @@ class quizaccess_sebserver_external extends external_api {
         $id = $params['id'];
         $backuptype = $params['backuptype'];
 
-        if ($id == 1 && $backuptype == 'course') {
-            throw new moodle_exception('Site level backup is not allowed');
-        }
-        if ($backuptype != 'course' && $backuptype != 'quiz') {
-            throw new moodle_exception('Backup type paramater is invalid');
-        }
-        if ($backuptype == 'quiz') {
-            $qcm = get_coursemodule_from_id('quiz', $id, 0, false, MUST_EXIST);
-            $courseid = $qcm->course;
-            $quizcontext = context_module::instance($qcm->id);
-            $quizcmid = $id;
-        } else {
-            $courseid = $id;
-        }
-        $course = $DB->get_record('course', ['id' => $courseid], 'id, shortname, fullname', MUST_EXIST);
-        $coursecontext = context_course::instance($course->id);
-        $contextid = $coursecontext->id;
+        $context = backups::context($id, $backuptype);
+        backups::require_access('moodle/backup:backupcourse', $context, $USER->id);
 
-        // Capability checking.
-        if (!has_capability('moodle/backup:backupcourse', $coursecontext)) {
-            throw new moodle_exception('User has no moodle/backup:backupcourse capabilities');
-        }
-
-        require_once($CFG->dirroot . '/backup/util/includes/backup_includes.php');
-        require_once($CFG->dirroot . '/backup/util/helper/backup_cron_helper.class.php');
-        $starttime = time();
-        $userid = get_admin()->id;
-        $warnings = [];
-        $bkupdata = [];
-
-        $outcome = backup_cron_automated_helper::BACKUP_STATUS_OK;
-        $config = get_config('backup');
-        if ($backuptype != 'quiz') {
-            $orgdir = $config->backup_auto_destination;
-            $orgstorage = $config->backup_auto_storage;
-            set_config('backup_auto_destination', '', 'backup');
-            set_config('backup_auto_storage', '0', 'backup');
-        }
-        $dir = '';
-        $storage = 0;
-        if ($backuptype == 'quiz') {
-            $bc = new backup_controller(
-                backup::TYPE_1ACTIVITY,
-                $quizcmid,
-                backup::FORMAT_MOODLE,
-                backup::INTERACTIVE_NO,
-                backup::MODE_GENERAL,
-                $userid
-            );
-        } else {
-            $bc = new backup_controller(
-                backup::TYPE_1COURSE,
-                $course->id,
-                backup::FORMAT_MOODLE,
-                backup::INTERACTIVE_NO,
-                backup::MODE_AUTOMATED,
-                $userid
-            );
-        }
-
-        try {
-            // Set the default filename.
-            $format = $bc->get_format();
-            $type = $bc->get_type();
-            $id = $bc->get_id();
-            $users = $bc->get_plan()->get_setting('users')->get_value();
-            $anonymised = $bc->get_plan()->get_setting('anonymize')->get_value();
-            $incfiles = (bool) $config->backup_auto_files;
-            $backupvaluename = backup_plan_dbops::get_default_backup_filename(
-                $format,
-                $type,
-                $id,
-                $users,
-                $anonymised,
-                false,
-                $incfiles
-            );
-            $bc->get_plan()->get_setting('filename')->set_value($backupvaluename);
-            $bc->set_execution(backup::EXECUTION_INMEDIATE);
-            $bc->set_status(backup::STATUS_AWAITING);
-
-            $bc->execute_plan();
-            $results = $bc->get_results();
-            $outcome = backup_cron_automated_helper::outcome_from_results($results);
-            $file = $results['backup_destination']; // May be empty if file already moved to target location.
-
-            // If we need to copy the backup file to an external dir and it is not writable, change status to error.
-            // This is a feature to prevent moodledata to be filled up and break a site when the admin misconfigured
-            // the automated backups storage type and destination directory.
-            if ($storage !== 0 && (empty($dir) || !file_exists($dir) || !is_dir($dir) || !is_writable($dir))) {
-                $bc->log('Specified backup directory is not writable - ', backup::LOG_ERROR, $dir);
-                $dir = null;
-                $outcome = backup_cron_automated_helper::BACKUP_STATUS_ERROR;
-                $warnings[] = [
-                    'item' => 'backup',
-                    'itemid' => $course->id,
-                    'warningcode' => 'notwritabledir',
-                    'message' => 'Specified backup directory is not writable - ' . $dir,
-                ];
-            }
-
-            // Copy file only if there was no error.
-            if ($file && !empty($dir) && $storage !== 0 && $outcome != backup_cron_automated_helper::BACKUP_STATUS_ERROR) {
-                $filename = backup_plan_dbops::get_default_backup_filename(
-                    $format,
-                    $type,
-                    $course->id,
-                    $users,
-                    $anonymised,
-                    !$config->backup_shortname
-                );
-                if (!$file->copy_content_to($dir . '/' . $filename)) {
-                    $bc->log('Attempt to copy backup file to the specified directory failed - ', backup::LOG_ERROR, $dir);
-                    $outcome = backup_cron_automated_helper::BACKUP_STATUS_ERROR;
-                    $warnings[] = [
-                        'item' => 'backup',
-                        'itemid' => $course->id,
-                        'warningcode' => 'copyfailed',
-                        'message' => 'Attempt to copy backup file to the specified directory failed - ' . $dir,
-                    ];
-                }
-                if ($outcome != backup_cron_automated_helper::BACKUP_STATUS_ERROR && $storage === 1) {
-                    if (!$file->delete()) {
-                        $outcome = backup_cron_automated_helper::BACKUP_STATUS_WARNING;
-                        $bc->log(
-                            'Attempt to delete the backup file from course automated backup area failed - ',
-                            backup::LOG_WARNING,
-                            $file->get_filename()
-                        );
-                        $warnings[] = [
-                            'item' => 'backup',
-                            'itemid' => $course->id,
-                            'warningcode' => 'deletefailed',
-                            'message' => 'Attempt to delete the backup file from course automated
-                                          backup area failed - ' . $dir,
-                        ];
-                    }
-                }
-            }
-        } catch (moodle_exception $e) {
-            $bc->log('backup_auto_failed_on_course', backup::LOG_ERROR, $course->shortname); // Log error header.
-            $bc->log('Exception: ' . $e->errorcode, backup::LOG_ERROR, $e->a, 1); // Log original exception problem.
-            $bc->log('Debug: ' . $e->debuginfo, backup::LOG_DEBUG, null, 1); // Log original debug information.
-            $outcome = backup_cron_automated_helper::BACKUP_STATUS_ERROR;
-            $warnings[] = [
-                'item' => 'backup',
-                'itemid' => $course->id,
-                'warningcode' => 'backup_auto_failed_on_course',
-                'message' => $e->errorcode . ' - ' . $e->debuginfo,
-            ];
-        }
-
-        // Delete the backup file immediately if something went wrong.
-        if ($outcome === backup_cron_automated_helper::BACKUP_STATUS_ERROR) {
-            // Delete the file from file area if exists.
-            if (!empty($file)) {
-                $file->delete();
-            }
-
-            // Delete file from external storage if exists.
-            if ($storage !== 0 && !empty($filename) && file_exists($dir . '/' . $filename)) {
-                @unlink($dir . '/' . $filename);
-            }
-        }
-
-        $bc->destroy();
-        unset($bc);
-
-        // Restore the site's own settings before anything is thrown.
-        if ($backuptype != 'quiz') {
-            set_config('backup_auto_destination', $orgdir, 'backup');
-            set_config('backup_auto_storage', $orgstorage, 'backup');
-        }
-
+        [$status, $error] = backups::create($context);
+        $courseid = $context->get_course_context()->instanceid;
         if (
-            $outcome == backup_cron_automated_helper::BACKUP_STATUS_ERROR ||
-            $outcome == backup_cron_automated_helper::BACKUP_STATUS_UNFINISHED
+            $status == backup_cron_automated_helper::BACKUP_STATUS_ERROR ||
+            $status == backup_cron_automated_helper::BACKUP_STATUS_UNFINISHED
         ) {
-            // Reset unfinished to error.
-            throw new moodle_exception('Automated backup for course: ' . $course->fullname . ' failed.');
+            debugging('Backup of course ' . $courseid . ' failed: ' . $error, DEBUG_NORMAL);
+            throw new moodle_exception('Automated backup for course: ' . get_course($courseid)->fullname . ' failed.');
         }
-        $bkupdata[] = [
-            'status' => $outcome,
-        ];
-
-        $result = [];
-        $result['data'] = $bkupdata;
-        $result['warnings'] = $warnings;
-        return $result;
+        return ['data' => [['status' => $status]], 'warnings' => []];
     }
 
     /**
@@ -462,7 +289,7 @@ class quizaccess_sebserver_external extends external_api {
             $courseinfo['startdate'] = $course->startdate;
             $courseinfo['enddate'] = $course->enddate;
 
-            $courseadmin = has_capability('moodle/course:update', $context);
+            $courseadmin = has_any_capability(['moodle/course:update', 'moodle/course:viewhiddencourses'], $context);
             if ($courseadmin) {
                 $courseinfo['idnumber'] = $course->idnumber;
                 $courseinfo['visible'] = $course->visible;
@@ -663,6 +490,7 @@ class quizaccess_sebserver_external extends external_api {
 
         // Capability checking.
         $context = context_system::instance();
+        self::validate_context($context);
         if (!has_capability('quizaccess/sebserver:managesebserverconnection', $context)) {
             throw new moodle_exception('User has no
                                         quizaccess/sebserver:managesebserverconnection capabilities');
@@ -671,67 +499,25 @@ class quizaccess_sebserver_external extends external_api {
         if (empty($params['connection'])) {
             throw new moodle_exception('Connection data missing');
         }
-        $connectiondata = trim($params['connection']);
-        $connectiondata = mb_convert_encoding(urldecode($connectiondata), 'UTF-8');
-        $decodeddata = json_decode($connectiondata);
-
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new moodle_exception('Connection is not a valid JSON format: ' . json_last_error_msg());
-        }
+        $data = connection::parse(mb_convert_encoding(urldecode(trim($params['connection'])), 'UTF-8'));
 
         $warnings = [];
-        $success = false;
-        if ($connrecord = $DB->get_record('config_plugins', ['plugin' => 'quizaccess_sebserver', 'name' => 'connection'])) {
-            $conndetails = json_decode($connrecord->value);
-
-            if ($conndetails->{'id'} == $decodeddata->{'id'}) {
-                // Update same ID connection.
-                $newconnection = new stdClass();
-                $newconnection->id = $connrecord->id;
-                $newconnection->plugin = 'quizaccess_sebserver';
-                $newconnection->name = 'connection';
-                $newconnection->value = $connectiondata;
-
-                if ($update = $DB->update_record('config_plugins', $newconnection)) {
-                    $success = true;
-                } else {
-                    $success = false;
-                    $warnings[] = [
-                        'item' => 'sebserver',
-                        'itemid' => 0,
-                        'warningcode' => 'connectionupdatefailed',
-                        'message' => s('Connection update failed. ID: ' . $conndetails->{'id'}),
-                    ];
-                }
-            } else {
-                $success = false;
-                $warnings[] = [
-                    'item' => 'sebserver',
-                    'itemid' => 0,
-                    'warningcode' => 'connectiondoesntmatch',
-                    'message' => s('The connection ID does not match. Update failed.
-                                    Registered ID: ' . $conndetails->{'id'} .
-                                    '. Update ID: ' . $decodeddata->{'id'}),
-                ];
-            }
-        } else {
-            // No previous Connection. Insert new Connection.
-            $newconnection = new stdClass();
-            $newconnection->plugin = 'quizaccess_sebserver';
-            $newconnection->name = 'connection';
-            $newconnection->value = $connectiondata;
-
-            if ($insert = $DB->insert_record('config_plugins', $newconnection)) {
-                $success = true;
-            } else {
-                $success = false;
-                $warnings[] = [
-                    'item' => 'sebserver',
-                    'itemid' => 0,
-                    'warningcode' => 'connectioninsertfailed',
-                    'message' => s('Connection insert failed. ID: ' . $decodeddata->{'id'}),
-                ];
-            }
+        $current = connection::current();
+        if ($current && $current->id != $data->id) {
+            $success = false;
+            $warnings[] = [
+                'item' => 'sebserver',
+                'itemid' => 0,
+                'warningcode' => 'connectiondoesntmatch',
+                'message' => 'The connection ID does not match. Update failed.',
+            ];
+        } else if (!$success = connection::register($data)) {
+            $warnings[] = [
+                'item' => 'sebserver',
+                'itemid' => 0,
+                'warningcode' => 'connectionneedsapproval',
+                'message' => 'The address of SEB Server is new. A Moodle administrator has to approve it on the setup page.',
+            ];
         }
 
         $result = [
@@ -769,6 +555,7 @@ class quizaccess_sebserver_external extends external_api {
         $params = self::validate_parameters(self::connection_delete_parameters(), ['id' => $id]);
         // Capability checking.
         $context = context_system::instance();
+        self::validate_context($context);
         if (!has_capability('quizaccess/sebserver:managesebserverconnection', $context)) {
             throw new moodle_exception('User has no
                                         quizaccess/sebserver:managesebserverconnection capabilities');
@@ -780,36 +567,16 @@ class quizaccess_sebserver_external extends external_api {
             throw new moodle_exception('Connection ID missing.');
         }
 
-        if ($connrecord = $DB->get_record('config_plugins', ['plugin' => 'quizaccess_sebserver', 'name' => 'connection'])) {
-            $conndetails = json_decode($connrecord->value);
-            if ($conndetails->{'id'} == $params['id']) {
-                if ($deletion = $DB->delete_records('config_plugins', ['id' => $connrecord->id])) {
-                    $success = true;
-                } else {
-                    $success = false;
-                    $warnings[] = [
-                        'item' => 'sebserver',
-                        'itemid' => 0,
-                        'warningcode' => 'connectiondeletionfailed',
-                        'message' => s('Connection deletion failed.'),
-                    ];
-                }
-            } else {
-                $success = false;
-                $warnings[] = [
-                    'item' => 'sebserver',
-                    'itemid' => 0,
-                    'warningcode' => 'connectiondoesntmatch',
-                    'message' => s('The connection ID does not match.'),
-                ];
-            }
+        $current = connection::current();
+        if ($current && $current->id == $params['id']) {
+            connection::delete();
+            $success = true;
         } else {
-            $success = false;
             $warnings[] = [
                 'item' => 'sebserver',
                 'itemid' => 0,
-                'warningcode' => 'noconnectionfound',
-                'message' => s('There is no SebServer connection found.'),
+                'warningcode' => $current ? 'connectiondoesntmatch' : 'noconnectionfound',
+                'message' => $current ? 'The connection ID does not match.' : 'There is no SebServer connection found.',
             ];
         }
 
@@ -929,6 +696,14 @@ class quizaccess_sebserver_external extends external_api {
                     );
                 }
                 if ($ckempty == 1 && $bkempty == 1) {
+                    // SEB Server always sets this mode. Any other mode was chosen by a teacher for a quiz without SEB Server.
+                    $mode = $DB->get_field('quizaccess_seb_quizsettings', 'requiresafeexambrowser', ['quizid' => $quizid]);
+                    if (
+                        $mode && $mode != \quizaccess_seb\settings_provider::USE_SEB_CLIENT_CONFIG &&
+                        !$DB->record_exists('quizaccess_sebserver', ['sebserverquizid' => $quizid])
+                    ) {
+                        throw new moodle_exception('quizhasnosebserverenabled', 'quizaccess_sebserver');
+                    }
                     // Delete restriction.
                     $DB->set_field('quizaccess_sebserver', 'sebserverrestricted', 0, ['sebserverquizid' => $quizid]);
                     // Disable seb deeper integration regardless. See EMDL-1602.
@@ -944,6 +719,7 @@ class quizaccess_sebserver_external extends external_api {
                         'warningcode' => 'restrictiondeleted',
                         'message' => 'You have deleted restriction for quiz: ' . $quizid,
                     ];
+                    self::log_change($quizid, $quizcontext, 'restrictiondeleted');
                     $result = [];
                     $result['data'] = $saved;
                     $result['warnings'] = $warnings;
@@ -1001,6 +777,7 @@ class quizaccess_sebserver_external extends external_api {
                     }
                 }
 
+                self::log_change($quizid, $quizcontext, 'restrictionset');
                 $saved[] = [
                     'quizid' => $quizid,
                     'browserkeys' => $params['browserkeys'],
@@ -1234,13 +1011,25 @@ class quizaccess_sebserver_external extends external_api {
         $success = false;
         $contextid = null;
         $nextquizcontextid = null;
+        $params['quitlink'] = trim($params['quitlink']);
+        if ($params['quitlink'] !== '' && !\quizaccess_sebserver::is_quit_link($params['quitlink'])) {
+            // The exam works without the button, so this does not stop the setup of the exam.
+            $params['quitlink'] = '';
+            $warnings[] = [
+                'item' => 'quiz',
+                'itemid' => $params['quizid'],
+                'warningcode' => 'quitlinkignored',
+                'message' => 'The quit link is not a web address and was left out.',
+            ];
+        }
 
         $context = context_system::instance();
         self::validate_context($context);
         if (!$cm = get_coursemodule_from_instance('quiz', $params['quizid'])) {
             throw new moodle_exception('invalidcoursemodule');
         }
-        require_capability('mod/quiz:manage', context_module::instance($cm->id));
+        $quizcontext = context_module::instance($cm->id);
+        require_capability('mod/quiz:manage', $quizcontext);
         // Check to which quiz set the preference.
         try {
             $quizid = $params['quizid'];
@@ -1258,6 +1047,7 @@ class quizaccess_sebserver_external extends external_api {
             // Get next quiz context data.
             [$nextquizcourse, $nextquizcm] = get_course_and_cm_from_instance($nextquizid, 'quiz');
             $nextquizcontext = context_module::instance($nextquizcm->id);
+            require_capability('mod/quiz:manage', $nextquizcontext);
             $nextquizcontextid = $nextquizcontext->id;
         }
         if (empty($params['addordelete']) && $params['addordelete'] != 0) {
@@ -1265,30 +1055,25 @@ class quizaccess_sebserver_external extends external_api {
         }
         $templateid = $params['templateid'] ?? 0;
         if ($params['addordelete'] == 0) {
-            if (!$result = $DB->delete_records('quizaccess_sebserver', ['sebserverquizid' => $quizid])) {
-                $success = false;
-                $contextid = null;
-                $warnings[] = [
-                    'item' => 'quiz',
-                    'itemid' => $quizid,
-                    'warningcode' => 'couldnotdeletequizdata',
-                    'message' => s('Exam Sebserver data could not be deleted for quiz: ' . $quizid),
-                ];
-            } else {
-                // Delete any possible SebServer connection config file.
-                $cm = get_coursemodule_from_instance('quiz', $quizid);
-                $context = context_module::instance($cm->id);
-                $fs = get_file_storage();
-                $fs->delete_area_files($context->id, 'quizaccess_sebserver', 'filemanager_sebserverconfigfile');
-                $success = true;
-                $contextid = null;
-                $warnings[] = [
+            // Without the exam data, students could go on without Safe Exam Browser. Old open attempts do not count.
+            $running = "quiz = ? AND preview = 0 AND state = 'inprogress' AND timemodified > ?";
+            if ($DB->record_exists_select('quiz_attempts', $running, [$quizid, time() - 3 * HOURSECS])) {
+                throw new moodle_exception('attemptsrunning', 'quizaccess_sebserver');
+            }
+            $DB->delete_records('quizaccess_sebserver', ['sebserverquizid' => $quizid]);
+            // Delete any possible SebServer connection config file.
+            get_file_storage()->delete_area_files($quizcontext->id, 'quizaccess_sebserver', 'filemanager_sebserverconfigfile');
+            self::log_change($quizid, $quizcontext, 'examdeleted');
+            return [
+                'success' => true,
+                'context' => null,
+                'warnings' => [[
                     'item' => 'quiz',
                     'itemid' => $quizid,
                     'warningcode' => 'deletioninfo',
                     'message' => s('SUCCESS: Exam Sebserver data has been deleted for quiz: ' . $quizid),
-                ];
-            }
+                ]],
+            ];
         } else {
             $rec = $DB->get_record('quizaccess_sebserver', ['sebserverquizid' => $quizid]);
             if (!$rec) {
@@ -1360,6 +1145,7 @@ class quizaccess_sebserver_external extends external_api {
                 }
             }
         }
+        self::log_change($quizid, $quizcontext, 'examset');
         // Request Seb Server config file.
         if (! $cm = get_coursemodule_from_instance('quiz', $quizid)) {
             throw new \moodle_exception('Unknown quiz with id: ' . $quizid);
@@ -1405,7 +1191,13 @@ class quizaccess_sebserver_external extends external_api {
         return new external_single_structure(
             [
                 'success' => new external_value(PARAM_BOOL, 'True if the exam data set/deleted, false if not.'),
-                'context' => new external_value(PARAM_INT, 'Context ID for SebServer configuration file.'),
+                'context' => new external_value(
+                    PARAM_INT,
+                    'Context ID for SebServer configuration file.',
+                    VALUE_REQUIRED,
+                    null,
+                    NULL_ALLOWED
+                ),
                 'warnings'  => new external_warnings(),
             ]
         );
@@ -1578,5 +1370,16 @@ class quizaccess_sebserver_external extends external_api {
                 'cmid' => new external_value(PARAM_INT, 'Quiz cmid.', VALUE_REQUIRED, '', NULL_NOT_ALLOWED),
             ]
         );
+    }
+
+    /**
+     * Logs a change of a quiz.
+     *
+     * @param int $quizid The quiz.
+     * @param context_module $context The context of the quiz.
+     * @param string $action What changed.
+     */
+    private static function log_change($quizid, context_module $context, string $action): void {
+        quiz_changed::create(['objectid' => $quizid, 'context' => $context, 'other' => ['action' => $action]])->trigger();
     }
 }

@@ -30,7 +30,9 @@ supervisors open the monitoring without a separate login. ETH Zurich develops an
 | Administrators | Prepare the web service access in one step, on a page or on the command line |
 | Administrators | See the state of the connection and the available exam templates |
 | Administrators | Define which Safe Exam Browser versions may be used |
-| SEB Server | Read courses and quizzes, set the browser exam keys, create course and quiz backups |
+| Administrators | See whether each account has the rights it needs, and no others |
+| SEB Server | Read courses and quizzes, set the browser exam keys |
+| Exam portal | Create, list and download course and quiz backups |
 
 ![Quiz settings with the SEB Server section: exam template, quit button, quit password](docs/screenshots/quiz-settings.png)
 
@@ -89,6 +91,9 @@ shows what is missing. **Set up now** completes it:
 - A token is created for this account. **Copy it. It is shown only once.**
 
 The page then signs in to the web service with this token, as SEB Server does, and shows whether that works.
+
+If an external system saves course backups, such as an exam portal, select **Create the access for the exam portal** too. It gets its
+own account and token.
 
 ![Setup page before the setup, with the state of each part](docs/screenshots/setup.png)
 
@@ -165,26 +170,24 @@ refused. Without any rules, every version is accepted.
 
 ### Service account
 
-The setup gives these capabilities to the role of the service account, in the system context:
+The setup gives these capabilities to the role of the account of SEB Server, in the system context:
 
 | Capability | Purpose |
 |---|---|
 | `webservice/rest:use` | Use the REST protocol |
 | `quizaccess/sebserver:managesebserverconnection` | Set and delete the connection |
 | `moodle/course:view` | Read courses without enrolment |
-| `moodle/course:update` | Read all details of courses |
 | `moodle/course:viewhiddencourses` | Include hidden courses |
-| `moodle/course:viewhiddenactivities` | Include hidden quizzes |
-| `moodle/course:useremail` | Show the email address of participants |
-| `moodle/user:viewdetails` | Show the names of participants |
-| `moodle/user:viewhiddendetails` | Show the names of participants |
-| `moodle/user:viewalldetails` | Show the username of participants |
-| `moodle/site:viewuseridentity` | Show the email address and ID number of participants |
+| `mod/quiz:manage` | Set exam data, browser exam keys and configuration |
+
+An exam portal that creates and downloads backups has an account of its own:
+
+| Capability | Purpose |
+|---|---|
+| `webservice/rest:use` | Use the REST protocol |
 | `moodle/backup:backupcourse` | Create backups |
 | `moodle/backup:downloadfile` | List and download backups |
-| `moodle/restore:userinfo` | Download backups |
-| `mod/quiz:view` | Read quizzes |
-| `mod/quiz:manage` | Set exam data, browser exam keys and configuration |
+| `moodle/backup:userinfo` | Include the attempts of students |
 
 ## Web services
 
@@ -199,9 +202,18 @@ The service **SEB-Server Webservice** contains the functions below. Their parame
 | `quizaccess_sebserver_set_exam_data` | Set or delete the exam data of a quiz |
 | `quizaccess_sebserver_get_restriction` | Read the browser exam keys of a quiz |
 | `quizaccess_sebserver_set_restriction` | Set the browser exam keys of a quiz |
-| `quizaccess_sebserver_backup_course` | Create a backup of a course or quiz |
 | `quizaccess_sebserver_validate_sebversion` | Check the version of Safe Exam Browser |
 | `core_webservice_get_site_info`, `core_user_get_users_by_field` | Moodle functions that SEB Server uses |
+
+The service **SEB-Server Backup Webservice** is for the exam portal:
+
+| Function | Purpose |
+|---|---|
+| `quizaccess_sebserver_backup_course` | Create a backup of a course or quiz |
+| `core_webservice_get_site_info` | Test the connection |
+
+After an upgrade from a release before 2.3.0, the service of SEB Server also contains `quizaccess_sebserver_backup_course` until an
+administrator removes the backup rights on the setup page.
 
 ## Data protection
 

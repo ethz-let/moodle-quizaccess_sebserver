@@ -23,6 +23,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use quizaccess_sebserver\local\participants;
+
 /**
  * Serve the files.
  *
@@ -62,4 +64,18 @@ function quizaccess_sebserver_pluginfile($course, $cm, $context, $filearea, $arg
     }
 
     send_stored_file($file, 0, 0, $forcedownload, $options);
+}
+
+/**
+ * Limits the user lookups of SEB Server to people in courses that use it, and to the fields it needs.
+ *
+ * @param stdClass $function the web service function that was called
+ * @param array $params its parameters
+ * @return array[]|bool the result, or false to run the function of Moodle
+ */
+function quizaccess_sebserver_override_webservice_execution($function, $params) {
+    if ($function->name !== 'core_user_get_users_by_field' || !participants::is_sebserver_request()) {
+        return false;
+    }
+    return participants::find(...array_values($params));
 }
