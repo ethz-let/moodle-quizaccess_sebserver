@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 296" role="img" aria-labelledby="t">
+<title id="t">Personal data. When the monitoring is opened, the user ID, username, name, email address, ID number and time zone of the teacher go to SEB Server, to log them in there. During an attempt, the user ID, username, email address and ID number of the student go to Safe Exam Browser and from there to SEB Server. When the quiz page with the start button is opened, a login key of the user that expires after 15 minutes is stored in Moodle.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="896" height="276" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="150" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">personal data</text>
+<text x="24" y="62" font-size="17" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">when</text>
+<text x="190" y="62" font-size="17" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">whose</text>
+<text x="330" y="62" font-size="17" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">what</text>
+<text x="640" y="62" font-size="17" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">goes to</text>
+<path d="M24 78H876" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="104" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Monitoring</text>
+<text x="24" y="126" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">is opened</text>
+<text x="190" y="104" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">teacher</text>
+<text x="330" y="104" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">user ID, username, name,</text>
+<text x="330" y="126" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">email address, ID number,</text>
+<text x="330" y="148" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">time zone</text>
+<text x="640" y="104" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">SEB Server</text>
+<path d="M24 162H876" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="188" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Attempt</text>
+<text x="24" y="210" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">is running</text>
+<text x="190" y="188" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">student</text>
+<text x="330" y="188" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">user ID, username,</text>
+<text x="330" y="210" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">email address, ID number</text>
+<text x="640" y="188" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">Safe Exam Browser,</text>
+<text x="640" y="210" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">then SEB Server</text>
+<path d="M24 224H876" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="250" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Quiz page</text>
+<text x="24" y="272" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">is opened</text>
+<text x="190" y="250" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">user</text>
+<text x="330" y="250" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">login key,</text>
+<text x="330" y="272" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">expires after 15 minutes</text>
+<text x="640" y="250" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">stays in Moodle</text>
+</g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 334" role="img" aria-labelledby="t">
+<title id="t">One exam on two servers, in three steps. 1, preparation: the teacher saves the quiz in Moodle and opens its page, and the exam is created in SEB Server from the template. 2, the exam is ready: SEB Server provides the configuration and keys for this exam, the start button appears in Moodle, and students start SEB. 3, the exam is running: the supervisor clicks on the quiz page, and the monitoring of SEB Server opens without a second login.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="20" width="896" height="92" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="8" width="78" height="24" fill="#ffffff"/>
+<text x="24" y="26" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">Moodle</text>
+<rect x="2" y="232" width="896" height="92" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="220" width="119" height="24" fill="#ffffff"/>
+<text x="24" y="238" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">SEB Server</text>
+<text x="24" y="64" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">teacher saves quiz</text>
+<text x="24" y="90" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">and opens its page</text>
+<text x="24" y="276" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">exam is created</text>
+<text x="24" y="302" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">from the template</text>
+<path d="M48 122V193" fill="none" stroke="#8c959f" stroke-width="2.4" stroke-dasharray="9 6"/>
+<path d="M48 204l-6 -12h12z" fill="#8c959f"/>
+<text x="70" y="170" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1  preparation</text>
+<text x="324" y="64" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">start button appears</text>
+<text x="324" y="90" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">students start SEB</text>
+<text x="324" y="276" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">configuration, keys</text>
+<text x="324" y="302" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">for this exam</text>
+<path d="M348 208V133" fill="none" stroke="#8c959f" stroke-width="2.4" stroke-dasharray="9 6"/>
+<path d="M348 122l-6 12h12z" fill="#8c959f"/>
+<text x="370" y="170" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2  exam is ready</text>
+<text x="624" y="64" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">supervisor clicks</text>
+<text x="624" y="90" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">on the quiz page</text>
+<text x="624" y="276" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">monitoring opens</text>
+<text x="624" y="302" font-size="16" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">no second login</text>
+<path d="M648 122V193" fill="none" stroke="#0f766e" stroke-width="2.4" stroke-dasharray="9 6"/>
+<path d="M648 204l-6 -12h12z" fill="#0f766e"/>
+<text x="670" y="170" font-size="17" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">3  exam is running</text>
+</g>
+</svg>

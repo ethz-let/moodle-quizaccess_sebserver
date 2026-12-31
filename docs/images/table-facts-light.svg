@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 328" role="img" aria-labelledby="t">
+<title id="t">Requirements. Moodle 4.2 to 5.3. PHP as required by the Moodle version, tested on 8.1 to 8.4. SEB Server 2.0 or later. HTTPS is required on Moodle for the automatic login in Safe Exam Browser. The plugin is maintained by ETH Zurich. The licence is GNU GPL v3 or later.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="896" height="308" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="140" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">requirements</text>
+<text x="24" y="62" font-size="17" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">plugin</text>
+<text x="230" y="62" font-size="17" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">quizaccess_sebserver</text>
+<path d="M24 78H876" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="104" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">Moodle</text>
+<text x="230" y="104" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">4.2 to 5.3</text>
+<path d="M24 118H876" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="144" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">PHP</text>
+<text x="230" y="144" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">as required by the Moodle version, tested on 8.1 to 8.4</text>
+<path d="M24 158H876" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="184" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">SEB Server</text>
+<text x="230" y="184" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">2.0 or later</text>
+<path d="M24 198H876" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="224" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">HTTPS</text>
+<text x="230" y="224" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">required on Moodle for the automatic login in SEB</text>
+<path d="M24 238H876" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="264" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">Maintained by</text>
+<text x="230" y="264" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">ETH Zurich</text>
+<path d="M24 278H876" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="304" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">Licence</text>
+<text x="230" y="304" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">GNU GPL v3 or later</text>
+</g>
+</svg>

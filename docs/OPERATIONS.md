@@ -20,7 +20,7 @@ sequenceDiagram
     participant S as SEB Server
     participant B as Safe Exam Browser
     S->>M: Register connection and exam templates
-    T->>M: Enable SEB Server in the quiz settings
+    T->>M: Enable SEB Server in the quiz settings, open the quiz page
     M->>S: Create exam from template
     M->>S: Request the configuration
     S->>M: Set the browser exam keys
@@ -43,7 +43,8 @@ quiz, and the configuration file for the students.
 | Teacher's browser | SEB Server, HTTPS | Monitoring |
 | Safe Exam Browser | Moodle and SEB Server, HTTPS | Exam, and connection to the monitoring |
 
-Moodle contacts SEB Server when a quiz is saved. The request times out after 30 seconds, and the request for the
+Moodle contacts SEB Server when the quiz page is opened for the first time after SEB Server was enabled, and when SEB Server is
+disabled for a quiz or the quiz is deleted. The request times out after 30 seconds, and the request for the
 configuration after 60 seconds. The timeout of the web server has to be longer.
 
 ## Manual setup
@@ -53,7 +54,7 @@ The setup page and `cli/setup.php` do all of this. Use the manual way only if yo
 1. **Site administration > General > Advanced features**: turn on **Enable web services**.
 2. **Server > Web services > Manage protocols**: enable **REST protocol**.
 3. **Users > Permissions > Define roles**: create a role for the system context with the
-   [required capabilities](../README.md#service-account).
+   [required capabilities](reference.md#service-account).
 4. **Users > Accounts > Add a new user**: create an account with the authentication method **Manual
    accounts** and a random password. Accounts with **Web services authentication** work only if that method is enabled.
 5. **Users > Permissions > Assign system roles**: assign the role to the account.
@@ -102,8 +103,8 @@ the exam data of all quizzes in Moodle. The account and the role **SEB-Server We
 | SEB Server reports missing API functions | The token belongs to another service. Create it for **SEB-Server Webservice** |
 | SEB Server reports that another server is connected | A Moodle site accepts one connection. Deactivate the setup in the other SEB Server first |
 | The connection test fails, but SEB Server works | Moodle cannot reach its own public address, for example because of the firewall. The test is then not possible from the server |
-| Saving a quiz fails with a certificate error | SEB Server uses a certificate that the Moodle server does not trust. Install the certificate of the issuing authority on the Moodle server |
-| Saving a quiz fails with a timeout | Moodle cannot reach SEB Server. Check the [network](#network) from the Moodle server |
+| Opening the quiz page or saving a quiz fails with a certificate error | SEB Server uses a certificate that the Moodle server does not trust. Install the certificate of the issuing authority on the Moodle server |
+| Opening the quiz page or saving a quiz fails with a timeout | Moodle cannot reach SEB Server. Check the [network](#network) from the Moodle server |
 | Quiz page: the exam is not available yet | SEB Server has not set the browser exam keys. This happens when the exam starts there |
 | Safe Exam Browser: the login key has expired | The start link is valid for 15 minutes. Reload the quiz page and start again |
 | Safe Exam Browser: the IP address does not match | The start link is valid only for the address that opened the quiz page. Check proxies and VPN connections |
