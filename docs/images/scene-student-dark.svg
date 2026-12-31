@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps for the student. The student presses the start button on the quiz page. Safe Exam Browser opens and the student is logged in. The student writes the quiz, and SEB Server sees that the computer is connected.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="150" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">1 press start</text>
+<text x="144.0" y="62" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">quiz page, usual browser</text>
+<rect x="44" y="72" width="200" height="80" rx="5" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<path d="M144.0 152v10M122.0 163h44" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="144.0" y="108" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">Start Safe</text>
+<text x="144.0" y="128" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">Exam Browser</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The link works for 15</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">minutes, on this network.</text>
+<path d="M303 147l-12-9v18z" fill="#9198a1"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="322" y="4" width="129" height="24" fill="#0d1117"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">2 SEB opens</text>
+<text x="450.0" y="62" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">Safe Exam Browser</text>
+<rect x="350" y="72" width="200" height="80" rx="5" fill="none" stroke="#6e7681" stroke-width="4"/>
+<path d="M450.0 152v10M428.0 163h44" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="450.0" y="108" font-size="14" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">logged in,</text>
+<text x="450.0" y="128" font-size="14" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">quiz is open</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The student does not log</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">in a second time.</text>
+<path d="M609 147l-12-9v18z" fill="#9198a1"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="628" y="4" width="181" height="24" fill="#0d1117"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">3 write the quiz</text>
+<text x="688.0" y="62" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">SEB</text>
+<rect x="632" y="72" width="112" height="80" rx="5" fill="none" stroke="#6e7681" stroke-width="4"/>
+<path d="M688.0 152v10M666.0 163h44" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="688.0" y="118" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">question 1</text>
+<path d="M752 112H788" fill="none" stroke="#5eead4" stroke-width="3"/>
+<path d="M798 112l-13-8v16z" fill="#5eead4"/>
+<rect x="808" y="76" width="72" height="21" rx="3" fill="none" stroke="#5eead4" stroke-width="2.4"/><circle cx="820" cy="86.5" r="3" fill="#5eead4"/>
+<rect x="808" y="101" width="72" height="21" rx="3" fill="none" stroke="#5eead4" stroke-width="2.4"/><circle cx="820" cy="111.5" r="3" fill="#5eead4"/>
+<rect x="808" y="126" width="72" height="21" rx="3" fill="none" stroke="#5eead4" stroke-width="2.4"/><circle cx="820" cy="136.5" r="3" fill="#5eead4"/>
+<text x="844" y="171" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">SEB Server</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">SEB Server shows who is</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">taking the exam.</text>
+</g>
+</svg>

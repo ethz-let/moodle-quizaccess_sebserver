@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps for the supervisor. Open the monitoring from the quiz page. SEB Server opens without a second login. The supervisor sees the students of this exam.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="191" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">1 click in Moodle</text>
+<text x="144.0" y="62" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">quiz page</text>
+<rect x="44" y="72" width="200" height="80" rx="5" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<path d="M144.0 152v10M122.0 163h44" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="144.0" y="108" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">Open the</text>
+<text x="144.0" y="128" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">monitoring</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The button is on the</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">page of the quiz.</text>
+<path d="M303 147l-12-9v18z" fill="#9198a1"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="322" y="4" width="191" height="24" fill="#0d1117"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">2 no second login</text>
+<text x="382.0" y="62" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">Moodle</text>
+<rect x="326" y="72" width="112" height="80" rx="5" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<path d="M382.0 152v10M360.0 163h44" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="382.0" y="108" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">this is</text>
+<text x="382.0" y="128" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">a teacher</text>
+<path d="M446 112H482" fill="none" stroke="#5eead4" stroke-width="3"/>
+<path d="M492 112l-13-8v16z" fill="#5eead4"/>
+<rect x="502" y="76" width="72" height="21" rx="3" fill="none" stroke="#5eead4" stroke-width="2.4"/><circle cx="514" cy="86.5" r="3" fill="#5eead4"/>
+<rect x="502" y="101" width="72" height="21" rx="3" fill="none" stroke="#5eead4" stroke-width="2.4"/><circle cx="514" cy="111.5" r="3" fill="#5eead4"/>
+<rect x="502" y="126" width="72" height="21" rx="3" fill="none" stroke="#5eead4" stroke-width="2.4"/><circle cx="514" cy="136.5" r="3" fill="#5eead4"/>
+<text x="538" y="171" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">SEB Server</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Moodle tells SEB Server</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">who is coming.</text>
+<path d="M609 147l-12-9v18z" fill="#9198a1"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="628" y="4" width="181" height="24" fill="#0d1117"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">3 watch the exam</text>
+<text x="756.0" y="62" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">SEB Server, monitoring</text>
+<rect x="656" y="72" width="200" height="80" rx="5" fill="none" stroke="#5eead4" stroke-width="2.4"/>
+<path d="M756.0 152v10M734.0 163h44" fill="none" stroke="#5eead4" stroke-width="2.4"/>
+<text x="756.0" y="108" font-size="14" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">Lena   connected</text>
+<text x="756.0" y="128" font-size="14" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">Tim    connected</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The students of this</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">exam, with their names.</text>
+</g>
+</svg>
