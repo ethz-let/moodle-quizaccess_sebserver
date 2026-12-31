@@ -1,5 +1,24 @@
 # Upgrading
 
+## To 2.3.0
+
+Exams, SEB Server and an exam portal continue to work after the upgrade without any change. Three steps are recommended:
+
+1. **Exam portal:** if an external system creates or downloads course backups with the token of SEB Server, open the setup page
+   and create the access for the exam portal. Enter the new token in that system, and test one backup and one download. The
+   system then sees only the backups that it created itself. Download older ones before you change the token.
+2. **Backup rights:** select **Remove the backup rights from SEB Server** on the setup page, also if you do not use a portal.
+3. **IP addresses:** enter the address of SEB Server on the setup page if it is fixed.
+
+The setup page shows for every account whether it has more or fewer rights than it needs. The role that the setup created is
+adjusted automatically. Roles that were created by hand are not changed.
+
+If SEB Server moves to another address later, approve the new address on the setup page. A change from `http` to `https` on the
+same server needs no approval.
+
+Moodle no longer follows redirects of SEB Server. If a proxy in front of SEB Server redirects requests, for example from `http` to
+`https`, enter the final address in the configuration of SEB Server.
+
 ## To 2.2.0
 
 ### Capabilities of the service account

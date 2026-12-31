@@ -18,103 +18,190 @@
 
     @author Nexterday
 
-    First-time setup of the web service access for SEB Server.
+    Setup of the web service access for SEB Server and for the exam portal.
 
     Example context (json):
     {
         "action": "https://moodle.example.com/mod/quiz/accessrule/sebserver/setup.php",
         "sesskey": "abc",
-        "steps": [{"name": "Web services are enabled", "complete": true}, {"name": "Token exists", "complete": false}],
-        "complete": false,
-        "done": false,
-        "haschecks": true,
-        "checks": [{"name": "Moodle answers SEB Server", "ok": true, "detail": "Signed in as sebserver-webservice"}],
-        "connected": false,
-        "name": "SEB-Server Webservice",
+        "notice": "",
         "error": "",
-        "token": "",
+        "connected": false,
+        "pending": {"newurl": "https://new.example.com", "currenturl": "https://seb.example.com"},
+        "legacy": true,
+        "accounts": [{
+            "account": "sebserver",
+            "issebserver": true,
+            "title": "Access for SEB Server",
+            "intro": "SEB Server connects to Moodle through web services.",
+            "runlabel": "Set up now",
+            "steps": [{"name": "Web services are enabled", "complete": true}, {"name": "Token exists", "complete": false}],
+            "complete": false,
+            "hasreview": true,
+            "review": [{"username": "sebserver-webservice", "admin": false, "missing": "mod/quiz:manage",
+                "extra": "moodle/user:viewalldetails", "extracount": 1, "fits": false,
+                "rolesurl": "https://moodle.example.com/admin/roles/usersroles.php"}],
+            "haschecks": true,
+            "checks": [{"name": "Moodle answers", "ok": true, "detail": "Signed in as sebserver-webservice"}],
+            "token": "",
+            "username": "sebserver-webservice",
+            "hasuser": false,
+            "ips": "192.0.2.10",
+            "capabilities": "webservice/rest:use, mod/quiz:manage"
+        }],
         "wwwroot": "https://moodle.example.com",
         "https": true,
-        "username": "sebserver-webservice",
-        "hasuser": false,
-        "capabilities": "webservice/rest:use, mod/quiz:view",
         "tokensurl": "https://moodle.example.com/admin/webservice/tokens.php",
         "settingsurl": "https://moodle.example.com/admin/settings.php"
     }
 }}
 <div class="quizaccess_sebserver-setup">
     <h2>{{#str}}setup:title, quizaccess_sebserver{{/str}}</h2>
-    <p>{{#str}}setup:intro, quizaccess_sebserver{{/str}}</p>
     {{#error}}<div class="alert alert-danger" role="alert">{{error}}</div>{{/error}}
+    {{#notice}}<div class="alert alert-success" role="alert">{{notice}}</div>{{/notice}}
     {{^https}}<div class="alert alert-warning" role="alert">{{#str}}setup:nohttps, quizaccess_sebserver{{/str}}</div>{{/https}}
-    {{#done}}<div class="alert alert-success" role="alert">{{#str}}setup:done, quizaccess_sebserver{{/str}}</div>{{/done}}
 
-    {{#complete}}{{^connected}}
-        <section class="card border-primary mb-4" id="quizaccess_sebserver-next">
+    {{#pending}}
+        <section class="alert alert-danger" id="quizaccess_sebserver-approval">
+            <h3>{{#str}}approval:title, quizaccess_sebserver{{/str}}</h3>
+            <p>{{#str}}approval:text, quizaccess_sebserver{{/str}}</p>
+            <ul>
+                <li>{{#str}}approval:current, quizaccess_sebserver{{/str}}: <code>{{currenturl}}</code></li>
+                <li>{{#str}}approval:new, quizaccess_sebserver{{/str}}: <code>{{newurl}}</code></li>
+            </ul>
+            <form method="post" action="{{action}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <button type="submit" class="btn btn-danger" name="action" value="approve">{{#str}}approval:approve, quizaccess_sebserver{{/str}}</button>
+                <button type="submit" class="btn btn-secondary" name="action" value="reject">{{#str}}approval:reject, quizaccess_sebserver{{/str}}</button>
+            </form>
+        </section>
+    {{/pending}}
+
+    {{#legacy}}
+        <section class="alert alert-warning" id="quizaccess_sebserver-legacy">
+            <h3>{{#str}}setup:legacytitle, quizaccess_sebserver{{/str}}</h3>
+            <p>{{#str}}setup:legacy, quizaccess_sebserver{{/str}}</p>
+            <ol>
+                <li>{{#str}}setup:legacy_create, quizaccess_sebserver{{/str}}</li>
+                <li>{{#str}}setup:legacy_token, quizaccess_sebserver{{/str}}</li>
+                <li>{{#str}}setup:legacy_remove, quizaccess_sebserver{{/str}}</li>
+            </ol>
+            <form method="post" action="{{action}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <button type="submit" class="btn btn-secondary" name="action" value="removebackup">{{#str}}setup:legacybutton, quizaccess_sebserver{{/str}}</button>
+            </form>
+        </section>
+    {{/legacy}}
+
+    {{#accounts}}
+        <section class="card mb-4" id="quizaccess_sebserver-{{account}}">
             <div class="card-body">
-                <h3 class="card-title">{{#str}}setup:next, quizaccess_sebserver{{/str}}</h3>
-                <ol class="mb-0">
-                    <li class="mb-3">
-                        {{#token}}
+                <h3 class="card-title">{{title}}</h3>
+                <div>{{{intro}}}</div>
+
+                {{#complete}}
+                    {{#token}}
+                        <div class="border border-primary rounded p-3 mb-3">
                             {{#str}}setup:next_token, quizaccess_sebserver{{/str}}
-                            <div class="my-2"><code id="quizaccess_sebserver-token" class="border rounded p-2 d-inline-block">{{token}}</code></div>
-                        {{/token}}
-                        {{^token}}{{#str}}setup:tokenkept, quizaccess_sebserver, {{tokensurl}}{{/str}}{{/token}}
-                    </li>
-                    <li class="mb-3">
-                        {{#str}}setup:next_create, quizaccess_sebserver{{/str}}
-                        <div class="my-2"><code class="border rounded p-2 d-inline-block">{{wwwroot}}</code></div>
-                    </li>
-                    <li class="mb-3">{{#str}}setup:next_activate, quizaccess_sebserver{{/str}}</li>
-                    <li>{{#str}}setup:next_quiz, quizaccess_sebserver{{/str}}</li>
-                </ol>
+                            <div class="my-2"><code class="border rounded p-2 d-inline-block" id="quizaccess_sebserver-token-{{account}}">{{token}}</code></div>
+                        </div>
+                    {{/token}}
+                    {{^token}}<p>{{#str}}setup:tokenkept, quizaccess_sebserver, {{tokensurl}}{{/str}}</p>{{/token}}
+                    {{#issebserver}}
+                        {{^connected}}
+                            <h4>{{#str}}setup:next, quizaccess_sebserver{{/str}}</h4>
+                            <ol>
+                                <li class="mb-3">
+                                    {{#str}}setup:next_create, quizaccess_sebserver{{/str}}
+                                    <div class="my-2"><code class="border rounded p-2 d-inline-block">{{wwwroot}}</code></div>
+                                </li>
+                                <li class="mb-3">{{#str}}setup:next_activate, quizaccess_sebserver{{/str}}</li>
+                                <li>{{#str}}setup:next_quiz, quizaccess_sebserver{{/str}}</li>
+                            </ol>
+                        {{/connected}}
+                        {{#connected}}<div class="alert alert-info">{{#str}}setup:connected, quizaccess_sebserver{{/str}}</div>{{/connected}}
+                    {{/issebserver}}
+                    {{^issebserver}}<p>{{#str}}setup:next_portal, quizaccess_sebserver{{/str}}</p>{{/issebserver}}
+                {{/complete}}
+
+                {{#haschecks}}
+                    <h4>{{#str}}setup:checktitle, quizaccess_sebserver{{/str}}</h4>
+                    <ul class="list-group mb-3" id="quizaccess_sebserver-check-{{account}}">
+                        {{#checks}}
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>{{name}}<br><small>{{detail}}</small></span>
+                                {{#ok}}<strong class="text-success">{{#str}}setup:works, quizaccess_sebserver{{/str}}</strong>{{/ok}}
+                                {{^ok}}<strong class="text-danger">{{#str}}setup:failed, quizaccess_sebserver{{/str}}</strong>{{/ok}}
+                            </li>
+                        {{/checks}}
+                    </ul>
+                {{/haschecks}}
+
+                <h4>{{#str}}setup:status, quizaccess_sebserver{{/str}}</h4>
+                <ul class="list-group mb-3">
+                    {{#steps}}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{name}}</span>
+                            {{#complete}}<strong class="text-success">{{#str}}setup:complete, quizaccess_sebserver{{/str}}</strong>{{/complete}}
+                            {{^complete}}<strong>{{#str}}setup:missing, quizaccess_sebserver{{/str}}</strong>{{/complete}}
+                        </li>
+                    {{/steps}}
+                </ul>
+                {{#hasreview}}
+                    <h4>{{#str}}setup:rights, quizaccess_sebserver{{/str}}</h4>
+                    <ul class="list-group mb-3" id="quizaccess_sebserver-rights-{{account}}">
+                        {{#review}}
+                            <li class="list-group-item">
+                                <strong>{{username}}</strong>
+                                {{#fits}}<div class="text-success">{{#str}}setup:rightsfit, quizaccess_sebserver{{/str}}</div>{{/fits}}
+                                {{#admin}}<div class="alert alert-danger my-2">{{#str}}setup:rightsadmin, quizaccess_sebserver{{/str}}</div>{{/admin}}
+                                {{#missing}}
+                                    <div class="alert alert-warning my-2">
+                                        {{#str}}setup:rightsmissing, quizaccess_sebserver{{/str}}<br><small class="text-break">{{missing}}</small>
+                                    </div>
+                                {{/missing}}
+                                {{#extra}}
+                                    <div class="alert alert-warning my-2">
+                                        {{#str}}setup:rightsextra, quizaccess_sebserver, {{extracount}}{{/str}}
+                                        <a href="{{rolesurl}}">{{#str}}setup:rightsroles, quizaccess_sebserver{{/str}}</a>
+                                        <details><summary>{{#str}}setup:rightslist, quizaccess_sebserver{{/str}}</summary>
+                                            <small class="text-break">{{extra}}</small></details>
+                                    </div>
+                                {{/extra}}
+                            </li>
+                        {{/review}}
+                    </ul>
+                {{/hasreview}}
+                <form method="post" action="{{action}}">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <input type="hidden" name="account" value="{{account}}">
+                    {{^hasuser}}
+                        <div class="mb-3">
+                            <label for="quizaccess_sebserver-username-{{account}}">{{#str}}setup:username, quizaccess_sebserver{{/str}}</label>
+                            <input type="text" class="form-control" id="quizaccess_sebserver-username-{{account}}" name="username"
+                                value="{{username}}" maxlength="100" required>
+                        </div>
+                    {{/hasuser}}
+                    <div class="mb-3">
+                        <label for="quizaccess_sebserver-ips-{{account}}">{{#str}}setup:ips, quizaccess_sebserver{{/str}}</label>
+                        <input type="text" class="form-control" id="quizaccess_sebserver-ips-{{account}}" name="ips" value="{{ips}}"
+                            maxlength="255" aria-describedby="quizaccess_sebserver-ipshelp-{{account}}">
+                        <small id="quizaccess_sebserver-ipshelp-{{account}}">{{#str}}setup:ips_help, quizaccess_sebserver{{/str}}</small>
+                    </div>
+                    <details class="mb-3">
+                        <summary>{{#str}}setup:capabilities, quizaccess_sebserver{{/str}}</summary>
+                        <small>{{capabilities}}</small>
+                    </details>
+                    {{^complete}}
+                        <button type="submit" class="btn btn-primary" name="action" value="run">{{runlabel}}</button>
+                    {{/complete}}
+                    {{#complete}}
+                        <button type="submit" class="btn btn-secondary" name="action" value="run">{{#str}}setup:saveips, quizaccess_sebserver{{/str}}</button>
+                        <button type="submit" class="btn btn-secondary" name="action" value="check">{{#str}}setup:check, quizaccess_sebserver{{/str}}</button>
+                    {{/complete}}
+                </form>
             </div>
         </section>
-    {{/connected}}{{/complete}}
-    {{#connected}}<div class="alert alert-info">{{#str}}setup:connected, quizaccess_sebserver{{/str}}</div>{{/connected}}
-
-    {{#haschecks}}
-        <h3>{{#str}}setup:checktitle, quizaccess_sebserver{{/str}}</h3>
-        <ul class="list-group mb-3" id="quizaccess_sebserver-check">
-            {{#checks}}
-                <li class="list-group-item d-flex justify-content-between">
-                    <span>{{name}}<br><small>{{detail}}</small></span>
-                    {{#ok}}<strong class="text-success">{{#str}}setup:works, quizaccess_sebserver{{/str}}</strong>{{/ok}}
-                    {{^ok}}<strong class="text-danger">{{#str}}setup:failed, quizaccess_sebserver{{/str}}</strong>{{/ok}}
-                </li>
-            {{/checks}}
-        </ul>
-    {{/haschecks}}
-
-    <h3>{{#str}}setup:status, quizaccess_sebserver{{/str}}</h3>
-    <ul class="list-group mb-3">
-        {{#steps}}
-            <li class="list-group-item d-flex justify-content-between">
-                <span>{{name}}</span>
-                {{#complete}}<strong class="text-success">{{#str}}setup:complete, quizaccess_sebserver{{/str}}</strong>{{/complete}}
-                {{^complete}}<strong>{{#str}}setup:missing, quizaccess_sebserver{{/str}}</strong>{{/complete}}
-            </li>
-        {{/steps}}
-    </ul>
-    <form method="post" action="{{action}}">
-        <input type="hidden" name="sesskey" value="{{sesskey}}">
-        {{^complete}}
-            {{^hasuser}}
-                <div class="mb-3">
-                    <label for="quizaccess_sebserver-username">{{#str}}setup:username, quizaccess_sebserver{{/str}}</label>
-                    <input type="text" class="form-control" id="quizaccess_sebserver-username" name="username" value="{{username}}"
-                        maxlength="100" required>
-                </div>
-            {{/hasuser}}
-            <details class="mb-3">
-                <summary>{{#str}}setup:capabilities, quizaccess_sebserver{{/str}}</summary>
-                <small>{{capabilities}}</small>
-            </details>
-            <button type="submit" class="btn btn-primary">{{#str}}setup:run, quizaccess_sebserver{{/str}}</button>
-        {{/complete}}
-        {{#complete}}
-            <button type="submit" class="btn btn-secondary" name="check" value="1">{{#str}}setup:check, quizaccess_sebserver{{/str}}</button>
-        {{/complete}}
-    </form>
+    {{/accounts}}
     <p class="mt-3"><a href="{{settingsurl}}">{{#str}}setup:back, quizaccess_sebserver{{/str}}</a></p>
 </div>

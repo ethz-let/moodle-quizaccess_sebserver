@@ -74,6 +74,9 @@ shows what is missing. **Set up now** completes it:
 
 The page then signs in to the web service with this token, as SEB Server does, and shows whether that works.
 
+If an external system saves course backups, such as an exam portal, select **Create the access for the exam portal** too. It gets its
+own account and token.
+
 The same setup is available on the command line, for example for automated deployments:
 
 ```bash
@@ -131,9 +134,12 @@ monitoring. These are the default settings; the [reference](docs/reference.md#ca
 
 ### Service account
 
-SEB Server uses an account of its own, which belongs to no person. The setup gives its role 16 capabilities in the system context. They
-are listed with their purpose in the [reference](docs/reference.md#service-account). Only this account needs the right to set or
+SEB Server uses an account of its own, which belongs to no person. The setup gives its role the five capabilities it needs, in the system
+context. They are listed with their purpose in the [reference](docs/reference.md#service-account). Only this account needs the right to set or
 delete the connection.
+
+An external system that saves course backups, such as an exam portal, gets a second account with other rights. The setup page creates it
+if you need it, and shows for both accounts whether rights are missing or not needed.
 
 ## 7 Personal data
 

@@ -81,5 +81,10 @@ function xmldb_quizaccess_sebserver_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026230105, 'quizaccess', 'sebserver');
     }
+    if ($oldversion < 2026230107) {
+        \quizaccess_sebserver\local\setup::upgrade_legacy();
+        \quizaccess_sebserver\local\connection::approve_existing();
+        upgrade_plugin_savepoint(true, 2026230107, 'quizaccess', 'sebserver');
+    }
     return true;
 }

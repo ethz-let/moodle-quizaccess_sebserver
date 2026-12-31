@@ -27,6 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $capabilities = [
     'quizaccess/sebserver:canusesebserver' => [
+        'riskbitmask' => RISK_CONFIG,
         'captype' => 'write',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
@@ -37,6 +38,7 @@ $capabilities = [
         ],
     ],
     'quizaccess/sebserver:candeletesebserver' => [
+        'riskbitmask' => RISK_CONFIG | RISK_DATALOSS,
         'captype' => 'write',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
@@ -47,6 +49,7 @@ $capabilities = [
         ],
     ],
     'quizaccess/sebserver:managesebserverconnection' => [
+        'riskbitmask' => RISK_CONFIG | RISK_PERSONAL,
         'captype' => 'write',
         'contextlevel' => CONTEXT_SYSTEM,
         'archetypes' => [

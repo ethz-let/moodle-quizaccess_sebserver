@@ -66,6 +66,9 @@ if (! $cm = get_coursemodule_from_instance('quiz', $quizid)) {
 }
 $context = context_module::instance($cm->id);
 require_capability('mod/quiz:manage', $context);
+if (!$DB->record_exists('quizaccess_sebserver', ['sebserverquizid' => $quizid, 'sebserverenabled' => 1])) {
+    throw new moodle_exception('quizhasnosebserverenabled', 'quizaccess_sebserver');
+}
 
 $fs = get_file_storage();
 
@@ -191,4 +194,9 @@ foreach ($files as $file) {
      $logevent->trigger();
 }
 $DB->set_field('quizaccess_sebserver', 'sebservercalled', 1, ['sebserverquizid' => $quizid]);
+\quizaccess_sebserver\event\quiz_changed::create([
+    'objectid' => $quizid,
+    'context' => $context,
+    'other' => ['action' => 'configuploaded'],
+])->trigger();
 echo json_encode($results);
